@@ -47,7 +47,7 @@ docs/
 | `docs/project/about.md` | 專案定位、三圈目標受眾、溝通策略 | evergreen | captain | 2026-09-01 |
 | `docs/project/architecture.md` | 過去／現在／未來三軌的資訊架構 | evergreen | captain | 2026-09-23 |
 | `docs/project/design-system.md` | 視覺美學、色彩、排版、吉祥物語言 | evergreen | captain | 2026-09-29 |
-| `docs/project/content-conventions.md` | 站上文字慣例的唯一正本。目前含紀年（敘述用西元、官方引文與判決字號的寫法） | evergreen | captain | 2026-09-30 |
+| `docs/project/content-conventions.md` | 站上文字慣例的唯一正本。目前只有紀年一節 | evergreen | captain | 2026-09-30 |
 | `docs/project/tech-stack.md` | 網站技術、SSOT、版本綁定與手動同步資料流；含 2026-09-21 外部資料抓取程式補述 | evergreen | captain | 2026-09-03 |
 | `docs/project/contributing.md` | Spacedock 開發流程與內容重新核可流程 | evergreen | captain | 2026-09-03 |
 
