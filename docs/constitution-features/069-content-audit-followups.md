@@ -324,3 +324,30 @@ captain 2026-09-29 的三項決定，目前記在本票的 Problem 一節。impl
 ### Summary
 
 四件事都已落地：9 處舊路徑改指 `_archive/`，P3-8 有兩條解除條件而 G-7 仍 PASS，紀年正本寫定判決字號規則 A，閱讀清單拆成 H-1 先讀與 H-2 後讀並重產快照。實際改動 9 檔 +90／−26（不含快照），在估計範圍內。M6 端值因設計後又封存了 4 張票而不成立，已列為 F-1 待 FO 處置；AC-2 的 grep 樣式在設計上寫錯，改用可驗證的樣式並記錄。
+
+## Stage Report: implement (cycle 2)
+
+- DONE: Implement the design's four changes on a branch from current main: the 7 R2 + 3 `040` old paths repointed to `_archive/`; P3-8 解除條件二 plus the one-line AGENTS.md rule-4 addition (056's line untouched); new `docs/project/content-conventions.md` with 判決字號 rule A stated as captain-confirmed 2026-09-30 (no 暫行); generator H section split into H-1/H-2 with the reading-order line, snapshot regenerated.
+  cycle 1 已完成（`3555df3`、`d928b7e`、`3081749`），本輪未改。
+- DONE: Prove AC-1..AC-7 on the branch: P3-8 prints exactly two 解除條件 lines; 056's G-7 prints PASS; content-audit M6 end value re-baselined against today's main (054 has merged since design) with any divergence reported as a finding, not silently absorbed; tests and tsc pass.
+  F-1 已處置（見下）。`70c5c7e` 上 `check` 印 `FAIL M1=0 M2=0 M3=0 M4=1 M5=2 M6=1`，M6 只剩 `src/app/about/page.tsx:38`，AC-1 端值依原設計成立。
+- DONE: Never run `npm run sync-content`; no change to `src/` or `src/data/*.json`; no regressions to existing checks.
+  未執行 sync。`src/` 只有 `verified-case-refs.mjs:9` 註解一行（captain 核可的例外）；`src/data/*.json` sha256 不變。
+
+### F-1 處置：captain 決定與範圍變更
+
+- **captain 決定**（2026-09-30，聊天中選「全部納入 069」）：設計後新封存造成的舊路徑全部納入本票。FO 授權 `fix`。AC-1 端值維持原設計：M6 只報 `/about:38`。
+- **範圍變更**：新增 9 處路徑改指 `_archive/`（`70c5c7e`）。`design.md:582`、`:770`、`:823`（064）；`operations.md:39`（050）、`:143`、`:171`（070）；`TODO.md:704`（068 補述，只改路徑，文字不動）、`:935`（050）；`src/data/verified-case-refs.mjs:9`（064，只改註解）。行號為本分支上的行號；FO 訊息的 `:706`、`:937` 是改動前的 `main` 行號。連結文字與目標一起改，沿用 `design.md:737` 的寫法。四個 `_archive/` 目標檔皆存在。
+- `TODO.md` 變更紀錄那一列同步改寫，列出本檔改了哪 4 處。
+- **M6 前後**：`main` 內容（`7a7c38e`）18 → cycle 1 後（`3081749`）10 → 本輪後（`70c5c7e`）1。
+
+### 本輪重跑（於 `70c5c7e`）
+
+- AC-1：M6 恰一行 `M6 src/app/about/page.tsx:38`；067 與 040 舊路徑 grep 各 0 行。
+- AC-3／AC-4：P3-8 awk 印 `2`；G-7 印 `G-7 PASS [place1=1/1 place2=1 place3=1]`，exit 0。
+- AC-6：快照 diff 只有第 3 行（commit）不同。
+- AC-7：138 條測試，137 過、0 失敗、1 skip（既有線上測試）；`tsc` exit 0；`layout.tsx` 未動；M1–M5 不變。
+
+### Summary
+
+依 captain 決定把設計後新封存的 9 處舊路徑納入本票並修正。`src/` 只動一行註解。AC-1 端值回到原設計：M6 只剩 `/about:38`。其餘 AC 在新 HEAD 上重跑全部成立。
