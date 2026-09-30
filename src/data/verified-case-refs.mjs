@@ -6,7 +6,7 @@
  *
  * 不接受自由文字 —— 全站已有把 113憲判9 誤標為 114憲判1 的實例。
  * 鍵同時是試算表 `case_ref` 下拉清單的選項，必須逐字相同。
- * 規格見 docs/constitution-features/064-track2-case-ref-stance-columns.md 第三節 3.2。
+ * 規格見 docs/constitution-features/_archive/064-track2-case-ref-stance-columns.md 第三節 3.2。
  */
 export const VERIFIED_CASE_REFS = Object.freeze({
   '113年憲判字第9號': Object.freeze({

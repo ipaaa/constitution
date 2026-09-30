@@ -701,7 +701,7 @@ done | sort -rn | head -12
 | 5 | `src/data/threshold-analysis.ts:323-336` | 門檻期 `id: 'current'` 把已失效的第 30 條第 2 項標為現行門檻（`label: '10 人 9 人'`、`effectiveTo: null`）。`/past/thresholds` 全頁沒有任何失效敘述。`066` 的 `check-voided-floor.mjs` 當時未跑這條路由 | 無（屬 `066` 的錯誤類型） | PR，另開票。修它會動到 `tests/threshold-analysis.test.mjs` 以 `'current'` 為錨的斷言 |
 | 6 | `src/app/about/page.tsx:38` | 讀者看得到的文字請讀者去看 `about-content.md` 的舊位置。該檔已封存到 `docs/_archive/`，內容只有「（待撰寫）」。`067` 只修註解內的路徑，這一處是渲染文字，未改 | M6 | PR，需先決定文案 |
 
-> ⚠️ 2026-09-29 補述（`068`）：上表第 5 項由 `068`（`docs/constitution-features/threshold-page-voided-quorum-current.md`）修正，
+> ⚠️ 2026-09-29 補述（`068`）：上表第 5 項由 `068`（`docs/constitution-features/_archive/threshold-page-voided-quorum-current.md`）修正，
 > 分支 `spacedock-ensign/threshold-page-voided-quorum-current`，合併 PR 待開。
 > 修正後該期 id 為 `fixed-floor`、終點 2025-12-19，頁面在時期卡片與「這張圖不包含什麼」一節寫明已失效；
 > `check-voided-floor.mjs` 七條路由 exit 0。
@@ -932,7 +932,7 @@ captain 指出那些中文是寫給學者老師看的，刪掉編輯端就失去
 > 完成條件 5：feature 050 已於 2026-09-29 把欄位、公式與保護範圍套到正式 SSOT，並逐列重新核可 59 列。
 > 040 已於 PR #43 合併（merge commit `e98ed02`）。同日在 main 實際同步一次：exit 0，40 筆與 16 筆，`src/data/` 無 diff。
 > 五項完成條件全部成立。本項的標題「🟡 repo 實作完成」依本檔體例不改，以本補述為準。
-> 證據見 [`050-ssot-approval-deployment.md`](../constitution-features/050-ssot-approval-deployment.md)〈部署窗口記錄（續二）〉。
+> 證據見 [`050-ssot-approval-deployment.md`](../constitution-features/_archive/050-ssot-approval-deployment.md)〈部署窗口記錄（續二）〉。
 
 ---
 
@@ -1169,4 +1169,4 @@ git log -1 --format='%ad %s' --date=short -- src/data/discussions.json
 | 2026-09-04 | 041 修正五份文件與實際行為不符之處，共 23 處追加補述；查核日更新為 2026-09-04 | 本次 |
 | 2026-09-29 | 067 建內容查核工具（`scripts/content-audit.mjs`）；新增 P1-10；本檔 11 處已封存票的路徑改指 `_archive/` | 本次 |
 | 2026-09-29 | 054 新增 P2-13（保護範圍只到第 1000 列）與 P2-14（Apps Script 沒有標題別名表），兩項原本只記在 050 票內 | 本次 |
-| 2026-09-30 | 069：P3-8 加解除條件二；紀年正本移至 `docs/project/content-conventions.md`；已封存票路徑 3 處改指 `_archive/` | 本次 |
+| 2026-09-30 | 069：P3-8 加解除條件二；紀年正本移至 `docs/project/content-conventions.md`；已封存票路徑改指 `_archive/`（本檔 4 處：`040` 兩處、`050` 一處、`068` 一處） | 本次 |

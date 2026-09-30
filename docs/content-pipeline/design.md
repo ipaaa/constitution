@@ -579,7 +579,7 @@ staging 顯示的是「目前所有已核可內容」，那是另一個問題。
 
 > ⚠️ **2026-09-29 補述：上面「待 captain 核可」已不成立，但「尚未實作」仍成立。**
 > captain 已於 2026-09-23 核准加欄。施工單改為
-> [`../constitution-features/064-track2-case-ref-stance-columns.md`](../constitution-features/064-track2-case-ref-stance-columns.md)，
+> [`../constitution-features/_archive/064-track2-case-ref-stance-columns.md`](../constitution-features/_archive/064-track2-case-ref-stance-columns.md)，
 > 目前在 design 階段。**試算表未新增任何欄位，同步程式未改。**
 > `064` 的 design 決定兩欄要進入 feature `040` 的內容指紋（有值才計入），並在 `040` 合併之後施工。
 > 第二節欄位表與第五節施工順序表仍不改，等實作後再寫。
@@ -767,7 +767,7 @@ repo 現在包含下列唯一現行機制：
 **現況**：已核准、**尚未實作**。規格與施工順序在 `064` 的 `## Design`。
 與 feature `040` 的關係：兩欄有值時計入內容指紋，空白時指紋不變，既有核可不受影響。
 
-**施工單**：[`../constitution-features/064-track2-case-ref-stance-columns.md`](../constitution-features/064-track2-case-ref-stance-columns.md)
+**施工單**：[`../constitution-features/_archive/064-track2-case-ref-stance-columns.md`](../constitution-features/_archive/064-track2-case-ref-stance-columns.md)
 
 ### 2026-09-29 — 正式 SSOT 已套用核可版本綁定（feature 050）
 
@@ -820,7 +820,7 @@ feature `045` 的 design 查出本文沒有這張表。它只存在於 `040` 的
 **現況**：同步程式、指紋與 Apps Script 已支援兩欄（本 PR）。試算表尚未加欄。
 責任編輯填 `stance`，captain 在同步 PR 看 diff（captain 2026-09-29 決定）。
 
-**施工單**：[`../constitution-features/064-track2-case-ref-stance-columns.md`](../constitution-features/064-track2-case-ref-stance-columns.md)
+**施工單**：[`../constitution-features/_archive/064-track2-case-ref-stance-columns.md`](../constitution-features/_archive/064-track2-case-ref-stance-columns.md)
 
 ### 2026-09-29 — 同步對未算完快照重抓（feature 070）
 
