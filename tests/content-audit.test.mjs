@@ -5,7 +5,7 @@
  *
  * 規則的單元案例一律用合成的文字單元，不依賴站上今日的內容。
  * 站上的錯誤修好後，這些測試不會跟著壞；「今日抓到哪些」由 stage report 的實跑輸出記錄。
- * 規格見 docs/constitution-features/systematic-chinese-content-legal-audit.md 的 `## Acceptance criteria`。
+ * 規格見 docs/constitution-features/_archive/systematic-chinese-content-legal-audit.md 的 `## Acceptance criteria`。
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -182,6 +182,28 @@ test('AC-9：H 節列出的檔恰為抽取器回報含中文單元的檔', async
   const listed = new Set([...h.matchAll(/^\| \[ \] \| `([^`]+)`/gm)].map((m) => m[1]));
   assert.deepEqual([...listed].sort(), [...audit.readerFiles(units).keys()].sort());
   assert.ok(listed.size > 0);
+});
+
+test('069 AC-6：H 節拆成 H-1 先讀、H-2 後讀，H-1 恰為公開頁面的檔', async () => {
+  const units = await extractUnits(ROOT);
+  const ctx = await audit.loadContext(ROOT);
+  const publicCol = (md, from, to) => {
+    const part = md.slice(md.indexOf(from), to ? md.indexOf(to) : undefined);
+    return [...part.matchAll(/^\| \[ \] \| `[^`]+` \| \d+ \| ([^|]*) \|/gm)].map((m) => m[1].trim());
+  };
+  const md = audit.renderReadingList(units, ctx);
+  assert.ok(md.includes('閱讀順序'));
+  assert.ok(md.indexOf('### H-1') > md.indexOf('## H '));
+  assert.ok(md.indexOf('### H-1') < md.indexOf('### H-2'));
+  const first = publicCol(md, '### H-1', '### H-2');
+  const rest = publicCol(md, '### H-2');
+  assert.ok(first.length > 0 && rest.length > 0);
+  assert.ok(first.every((c) => c === '是'));
+  assert.ok(rest.every((c) => c === ''));
+
+  const none = audit.renderReadingList(units, { ...ctx, publicPages: [] });
+  assert.equal(publicCol(none, '### H-1', '### H-2').length, 0);
+  assert.match(none, /^### H-1 先讀：公開頁面的來源檔（0 檔/m);
 });
 
 test('fixture：憲判字每年則數不少於 interpretation-dates.json 的同年件數', () => {

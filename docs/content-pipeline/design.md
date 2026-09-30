@@ -665,7 +665,7 @@ staging 顯示的是「目前所有已核可內容」，那是另一個問題。
 ### 2026-09-03 — 核可將綁定內容版本（尚未實作）
 
 **已定方向**：feature
-[`040-approval-content-version-binding`](../constitution-features/040-approval-content-version-binding.md)
+[`040-approval-content-version-binding`](../constitution-features/_archive/040-approval-content-version-binding.md)
 採用公式衍生 `status` 與同步端內容指紋。
 
 - 試算表依目前內容指紋與最後審核指紋，顯示 `Approved`、`Rejected` 或 `Needs review`。

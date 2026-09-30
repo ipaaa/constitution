@@ -1,7 +1,7 @@
 /**
  * 抓取司法院公開的憲判字清單，產生 tests/fixtures/judgment-dockets.json。
  *
- * 規格見 docs/constitution-features/systematic-chinese-content-legal-audit.md 的 `### 六、Data requirements`。
+ * 規格見 docs/constitution-features/_archive/systematic-chinese-content-legal-audit.md 的 `### 六、Data requirements`。
  * 這份 fixture 是 scripts/content-audit.mjs 的 M1（號次存在）與 M2（號次與年份配對）的權威來源。
  *
  * 三條不可違反的規則：

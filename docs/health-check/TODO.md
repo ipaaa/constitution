@@ -690,9 +690,7 @@ done | sort -rn | head -12
 - **狀態**：**待修**。`067` 只建查核工具，不修法律內容。下列每一項都已由工具實跑定位
 - **怎麼重跑**：`node scripts/content-audit.mjs check` 跑機器判得了的六條規則（M1–M6）。
   有失敗時離開碼為 1。規則定義見 `scripts/content-audit.mjs`，本節只引用代號
-- **優先級**：是否把本項綁進上線條件，待 captain 決定
-  （`docs/constitution-features/systematic-chinese-content-legal-audit.md` 的 Design 第十節第 3 項）。
-  決定前不動 P3-8
+- **優先級**：已綁進上線條件（captain 2026-09-29 決定）。見 P3-8 的解除條件二。M 層任一失敗，不可移除 noindex
 
 | # | 位置 | 錯在哪 | 規則 | 修正途徑 |
 |---|---|---|---|---|
@@ -709,9 +707,9 @@ done | sort -rn | head -12
 > `check-voided-floor.mjs` 七條路由 exit 0。
 > 同一修正使第 3 項的行號由 `:238` 移到 `:247`，內容未改，仍待修。原表保留。
 
-- **另待 captain 決定：全站紀年慣例**。站上民國與西元兩套並存，未統一。
-  `067` 的預設建議：敘述用西元；判決字號保留民國；引用官方文字時保留民國並括號附西元。
-  逐檔盤點見 `docs/content-audit/2026-09-29-reading-list.md` 的 L4 節
+- **全站紀年慣例**：已定（captain 2026-09-29 決定；判決字號寫法 captain 2026-09-30 確認）。
+  正本見 `docs/project/content-conventions.md`，本節不複製規則。
+  `docs/content-audit/2026-09-29-reading-list.md` 的 L4 節列出現況，不符慣例處是待修項目
 - **人讀的部分**：因果敘述、法律效果的精確度、語氣與立場，機器找不到。
   逐檔閱讀清單見 `docs/content-audit/2026-09-29-reading-list.md` 的 H 節
 - **驗證**：
@@ -916,7 +914,7 @@ captain 指出那些中文是寫給學者老師看的，刪掉編輯端就失去
 
 - **狀態**：Node、Apps Script 與 fixture 測試已完成。正式 SSOT 未套用新欄位或公式
 - **問題**：現行同步只檢查 `status = Approved`。核可後修改同列發布內容時，舊核可仍可通過
-- **設計**：[`040-approval-content-version-binding.md`](../constitution-features/040-approval-content-version-binding.md)
+- **設計**：[`040-approval-content-version-binding.md`](../constitution-features/_archive/040-approval-content-version-binding.md)
   採公式衍生 `status`，並由同步端獨立重算 SHA-256 指紋
 - **完成條件**：
   1. Apps Script 與 Node 使用同一份 `fingerprint-v1` 規格
@@ -1000,6 +998,7 @@ captain 指出那些中文是寫給學者老師看的，刪掉編輯端就失去
 
 - **狀態**：**現在刻意保持著，不要動**（2026-09-01 確認）—— 目前就是不要讓 Google 搜尋得到。**等真的要對外發布時才移除**
 - **解除條件**（2026-09-21 加入）：`../constitution-features/_archive/056-pre-launch-checklist.md` 第三節的 gate 執行清單 `G-1` 至 `G-8` 八項全數通過。八項未全數通過，不可移除這一行。移除後在該票的 Feedback Cycles 記下執行日期與 commit SHA
+- **解除條件二**（2026-09-29 加入，captain 決定）：手動執行 `node scripts/content-audit.mjs check`，須印出 `PASS` 且離開碼為 0。未通過，不可移除這一行。本條不接 CI 或 build。移除前把執行日期、commit SHA 與輸出末行記在本項
 - **原狀態**：已加入（2026-08-31），**發布時必須移除**
 - **位置**：`src/app/layout.tsx` 的 `metadata.robots`
 
@@ -1110,7 +1109,7 @@ git log -1 --format='%ad %s' --date=short -- src/data/discussions.json
 
 ### 之後
 
-7. **[feature 040](../constitution-features/040-approval-content-version-binding.md)** 核可綁定內容版本（score 0.95，全 workflow 最高）。這是 P3-1 與下次正式同步的前置
+7. **[feature 040](../constitution-features/_archive/040-approval-content-version-binding.md)** 核可綁定內容版本（score 0.95，全 workflow 最高）。這是 P3-1 與下次正式同步的前置
 8. **P1-8** 盤點全站無 SSOT 來源的內容 —— 建議先處理 `opinion-lazybag` 那兩個檔
 9. **`docs/constitution-features/039`** 常設渲染檢查工具（機械檢查，非 AI 內容偵測）
 10. **P2-10** `dangerouslySetInnerHTML` 淨化 —— **必須在 P3-1 分享試算表之前處理**
@@ -1170,3 +1169,4 @@ git log -1 --format='%ad %s' --date=short -- src/data/discussions.json
 | 2026-09-04 | 041 修正五份文件與實際行為不符之處，共 23 處追加補述；查核日更新為 2026-09-04 | 本次 |
 | 2026-09-29 | 067 建內容查核工具（`scripts/content-audit.mjs`）；新增 P1-10；本檔 11 處已封存票的路徑改指 `_archive/` | 本次 |
 | 2026-09-29 | 054 新增 P2-13（保護範圍只到第 1000 列）與 P2-14（Apps Script 沒有標題別名表），兩項原本只記在 050 票內 | 本次 |
+| 2026-09-30 | 069：P3-8 加解除條件二；紀年正本移至 `docs/project/content-conventions.md`；已封存票路徑 3 處改指 `_archive/` | 本次 |

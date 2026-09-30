@@ -1,7 +1,7 @@
 /**
  * 把站上讀者看得到的文字切成「文字單元」，供 scripts/content-audit.mjs 的規則與清單使用。
  *
- * 規格見 docs/constitution-features/systematic-chinese-content-legal-audit.md 的 `### 五、Component hierarchy`。
+ * 規格見 docs/constitution-features/_archive/systematic-chinese-content-legal-audit.md 的 `### 五、Component hierarchy`。
  *
  * 三種來源，三種抽法：
  *   1. src/data/**\/*.ts：經 tests/tsx-loader.mjs 動態 import，走訪本模組宣告的匯出值。
