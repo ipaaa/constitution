@@ -268,6 +268,7 @@ captain 2026-09-29 的三項決定，目前記在本票的 Problem 一節。impl
 | `.github/`、`package.json` | 不接 CI 或 build（Out of scope） |
 
 ### Feedback Cycles
+- Cycle 1: REJECTED — review（`5b79651`）判 PASSED，列 R-1（Deferred risk：`AGENTS.md` 第 4 條「兩項都通過」在 `051`／`053` 合併後不完整）與 R-2（Polish：`content-conventions.md` 規則 2 範例加了空格）。captain 2026-09-30 於 review gate 選「照建議，文字核准」（revise）。授權：R-1 fix（以 captain 核准的文字取代第 4 條新行）；R-2 fix（範例改為「114年1月23日（2025年1月23日）」）。
 
 ## Out of scope
 
