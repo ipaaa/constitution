@@ -1,7 +1,7 @@
-# 內容查核閱讀清單（2026-09-29）
+# 內容查核閱讀清單（2026-09-30）
 
-產生於 commit `a96c7c7`。重跑：`node scripts/content-audit.mjs reading-list > <檔名>`。
-規格見 `docs/constitution-features/systematic-chinese-content-legal-audit.md`（本票 `067`）。
+產生於 commit `3555df3`。重跑：`node scripts/content-audit.mjs reading-list > <檔名>`。
+規格見 `docs/constitution-features/_archive/systematic-chinese-content-legal-audit.md`（本票 `067`）。
 M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check` 看 M 層結果。
 修正途徑欄：`PR` 表示改原始碼；`改試算表` 表示該檔是試算表同步的產物，不得手改（`AGENTS.md` 第 2 條）。
 
@@ -110,6 +110,7 @@ M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check`
 - [ ] `src/data/ruling-threshold.ts:66` 憲法訴訟法第 30 條第 2 項的 10 人參與評議下限，已由 114 年憲判字第 1 號宣告違憲，自 2025-12-19 起失其效力
 - [ ] `src/data/ruling-threshold.ts:71` 憲法訴訟法第 30 條第 2 項（參與評議之大法官不得低於 10 人、作成違憲宣告之同意人數不得低於 9 人），已由 114 年憲判字第 1 號宣告違憲，自公告日 2025-12-…
 - [ ] `src/data/ruling-threshold.ts:81` 該下限已由 114 年憲判字第 1 號宣告違憲，自 2025-12-19 起失其效力
+- [ ] `src/data/threshold-analysis.ts:345` 114 年憲判字第 1 號
 - [ ] `src/data/discussions.json:5` 憲法法庭，歡迎回來——兼評114年憲判字第1號判決
 - [ ] `src/data/discussions.json:8` 114年憲判字第1號判決是台灣憲政制度的不自殺聲明。
 - [ ] `src/data/discussions.json:46` 黃丞儀老師指出，憲法法庭在114年憲判字第1號判決的分裂，反映了台灣社會近年來的政治認識兩極化
@@ -117,9 +118,13 @@ M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check`
 - [ ] `src/data/discussions.json:58` 蘇彥圖老師帶我們思考114年憲判字第1號判決背後的難題
 - [ ] `src/data/history.json:638` 114年憲判字第1號
 - [ ] `src/app/controversy-timeline/page.tsx:63` 本頁內容參考張娟芬〈憲法法庭，歡迎回來——兼評114年憲判字第1號判決〉（鏡週刊，2026年1月14日）及公開資料整理而成。
+- [ ] `src/app/past/thresholds/page.tsx:69` 門檻失效：憲法法庭 114 年憲判字第 1 號判決主文第一項，判決公告日 2025-12-19。
 - [ ] `src/components/future/RulingThresholdNote.tsx:56` 114 年 1 月 23 日修法增訂的憲法訴訟法第 30 條第 2 項（參與評議之大法官不得低於 10 人、作成違憲宣告之同意人數不得低於 9 人），已由 114 年憲判字第 1 …
 - [ ] `src/components/future/RulingThresholdNote.tsx:56` 該期間內憲法法庭只作成一則判決，就是宣告這一項違憲的 114 年憲判字第 1 號本身；
 - [ ] `src/components/future/RulingThresholdNote.tsx:70` 114 年憲判字第 1 號判決全文
+- [ ] `src/components/threshold-analysis/EraComparisonStrip.tsx:143` 該下限已由 114 年憲判字第 1 號宣告違憲，自 2025-12-19 起失其效力。
+- [ ] `src/components/threshold-analysis/SeriesBoundaryNote.tsx:77` ⟦⟧⟦⟧：該下限已由 114 年憲判字第 1 號宣告違憲，自 2025-12-19 起失其效力。
+- [ ] `src/components/threshold-analysis/ThresholdChart.tsx:105` ⟦⟧：該下限已由 114 年憲判字第 1 號宣告違憲，自 2025-12-19 起失其效力。
 
 ### 115年憲判字第1號【辯護人對羈押處分提起準抗告案】（2026-01-02）
 
@@ -148,11 +153,11 @@ M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check`
 
 ### 釋字第1號（1949-01-06）
 
-- [ ] `src/data/threshold-analysis.ts:244` 釋字第 1 號與第 2 號（皆 1949-01-06）早於該次修正，落在未取得的原始版之下，不在這份條文的涵蓋範圍內。
+- [ ] `src/data/threshold-analysis.ts:253` 釋字第 1 號與第 2 號（皆 1949-01-06）早於該次修正，落在未取得的原始版之下，不在這份條文的涵蓋範圍內。
 
 ### 釋字第2號（1949-01-06）
 
-- [ ] `src/data/threshold-analysis.ts:512` 釋字第 2 號（1949-01-06）與第 3 號（1952-05-21）之間相隔三年餘。
+- [ ] `src/data/threshold-analysis.ts:545` 釋字第 2 號（1949-01-06）與第 3 號（1952-05-21）之間相隔三年餘。
 
 ### 釋字第242號（1989-06-23）
 
@@ -316,13 +321,14 @@ M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check`
 - [ ] `src/app/future/page.tsx:80`（PR）立法院未行使新任大法官人事同意權，目前僅存 5 名大法官參與評議。
 - [ ] `src/app/future/page.tsx:82`（PR）473 件案件仍在待審。
 - [ ] `src/app/future/page.tsx:206`（PR）以目前 473 件待審案件計算，即使大法官全員到位， 消化這批積壓也需要時間。
-- [ ] `src/app/past/thresholds/page.tsx:60`（PR）現行憲法訴訟法與其歷史條文為 pcode A0030159；
+- [ ] `src/app/past/thresholds/page.tsx:64`（PR）現行憲法訴訟法與其歷史條文為 pcode A0030159；
 - [ ] `src/app/present/page.tsx:20`（PR）總統於3月21日再度送出提名咨文，立法院於7月25日投票否決全部人選，大法官缺額持續無法補齊。
 - [ ] `src/components/opinion-lazybag/StanceSpectrum.tsx:30`（PR）修法整體方向雖有民主正當性考量，但個別條文仍須通過比例原則與明確性審查。
 
 ## L4 全站紀年盤點
 
-逐檔列出民國與西元紀年各幾處（已扣除判決字號）。全站用哪一套是編輯決定，待 captain 拍板。
+逐檔列出民國與西元紀年各幾處（已扣除判決字號）。
+全站慣例見 `docs/project/content-conventions.md`。本表列出現況，不符慣例處是待修項目。
 `M5` 只管同一段內的混用；本表管全站的一致性。
 
 | 檔 | 民國 | 西元 | 民國年出現處（行） |
@@ -332,26 +338,30 @@ M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check`
 | `src/data/quizzes/controversy.ts` | 0 | 9 |  |
 | `src/data/quizzes/pending.ts` | 0 | 6 |  |
 | `src/data/ruling-threshold.ts` | 0 | 3 |  |
-| `src/data/threshold-analysis.ts` | 2 | 30 | 238 |
+| `src/data/threshold-analysis.ts` | 2 | 30 | 247 |
 | `src/data/history.json` | 1 | 0 | 125 |
 | `src/app/controversy-timeline/page.tsx` | 0 | 5 |  |
 | `src/app/future/page.tsx` | 0 | 3 |  |
 | `src/app/past/page.tsx` | 0 | 2 |  |
-| `src/app/past/thresholds/page.tsx` | 2 | 3 | 58 |
+| `src/app/past/thresholds/page.tsx` | 2 | 5 | 62 |
 | `src/app/preview/page.tsx` | 0 | 1 |  |
 | `src/app/quiz/controversy/page.tsx` | 0 | 2 |  |
 | `src/components/future/JusticeTermTimeline.tsx` | 0 | 3 |  |
 | `src/components/future/RulingThresholdNote.tsx` | 4 | 1 | 56 |
-| `src/components/threshold-analysis/EraComparisonStrip.tsx` | 0 | 8 |  |
+| `src/components/threshold-analysis/EraComparisonStrip.tsx` | 0 | 9 |  |
+| `src/components/threshold-analysis/SeriesBoundaryNote.tsx` | 0 | 1 |  |
 | `src/components/threshold-analysis/ThresholdCaseAnalysis.tsx` | 0 | 2 |  |
-| `src/components/threshold-analysis/ThresholdChart.tsx` | 0 | 4 |  |
+| `src/components/threshold-analysis/ThresholdChart.tsx` | 0 | 6 |  |
 | `src/components/threshold-analysis/ThresholdTooltip.tsx` | 0 | 2 |  |
 
-## H 逐檔閱讀清單（67 檔，約 22,531 字）
+## H 逐檔閱讀清單（68 檔，約 22,750 字）
 
 因果敘述（H1）、法律效果的精確度（H2）、語氣與立場（H3）沒有表面特徵可定位，只能逐檔讀。
-公開頁面（`PUBLIC_PAGES`：/、/controversy-timeline、/future）用到的檔排在前面。
+閱讀順序（captain 2026-09-29 決定）：法學背景審閱者先讀 H-1，再讀 H-2。
+H-1 是公開頁面（`PUBLIC_PAGES`：/、/controversy-timeline、/future）用到的檔，含全站共用的版面檔。
 「⟦⟧」欄是抽取時無法代入的插值數。那些位置的文字機器看不到，M 層也看不到，要讀原始碼。
+
+### H-1 先讀：公開頁面的來源檔（23 檔，約 6,732 字）
 
 | 讀完 | 檔 | 字數 | 公開 | 修正途徑 | ⟦⟧ | 用到它的路由 |
 |---|---|---|---|---|---|---|
@@ -361,11 +371,11 @@ M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check`
 | [ ] | `src/app/future/page.tsx` | 430 | 是 | PR |  | /future |
 | [ ] | `src/components/future/RulingThresholdNote.tsx` | 359 | 是 | PR | 1 | /future |
 | [ ] | `src/app/controversy-timeline/page.tsx` | 354 | 是 | PR |  | /controversy-timeline |
-| [ ] | `src/data/ruling-threshold.ts` | 191 | 是 | PR |  | / /controversy-timeline /future /quiz /quiz/controversy /quiz/pending |
+| [ ] | `src/data/ruling-threshold.ts` | 191 | 是 | PR |  | / /controversy-timeline /future /past/thresholds /quiz /quiz/controversy /quiz/pending |
 | [ ] | `src/app/page.tsx` | 149 | 是 | PR |  | / |
 | [ ] | `src/components/home/TrackCards.tsx` | 135 | 是 | PR |  | / |
 | [ ] | `src/app/layout.tsx` | 127 | 是 | PR |  | / /about /controversy-timeline /future /opinion-lazybag /past /past/thresholds /present /present/[id] /preview /quiz /quiz/controversy /quiz/pending /quiz/perspectives /quiz/rights |
-| [ ] | `src/components/Footer.tsx` | 113 | 是 | PR |  | / /about /controversy-timeline /future /opinion-lazybag /past /past/thresholds /present /present/[id] /preview /quiz /quiz/controversy /quiz/pending /quiz/perspectives /quiz/rights |
+| [ ] | `src/components/Footer.tsx` | 109 | 是 | PR |  | / /about /controversy-timeline /future /opinion-lazybag /past /past/thresholds /present /present/[id] /preview /quiz /quiz/controversy /quiz/pending /quiz/perspectives /quiz/rights |
 | [ ] | `src/components/future/JusticeTermTimeline.tsx` | 74 | 是 | PR | 3 | /future |
 | [ ] | `src/app/future/layout.tsx` | 55 | 是 | PR |  | /future |
 | [ ] | `src/components/future/BottleneckFunnel.tsx` | 53 | 是 | PR | 3 | /future |
@@ -378,37 +388,42 @@ M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check`
 | [ ] | `src/components/controversy-timeline/TimelineNode.tsx` | 24 | 是 | PR |  | /controversy-timeline |
 | [ ] | `src/components/future/CaseCard.tsx` | 19 | 是 | PR | 2 | /future |
 | [ ] | `src/components/controversy-timeline/JusticeStanceTooltip.tsx` | 5 | 是 | PR | 1 | /controversy-timeline |
+
+### H-2 後讀：其餘檔（45 檔，約 16,018 字）
+
+| 讀完 | 檔 | 字數 | 公開 | 修正途徑 | ⟦⟧ | 用到它的路由 |
+|---|---|---|---|---|---|---|
 | [ ] | `src/data/history.json` | 4419 |  | 改試算表 |  | /past |
 | [ ] | `src/data/discussions.json` | 1902 |  | 改試算表 |  | /present /present/[id] |
-| [ ] | `src/data/threshold-analysis.ts` | 1214 |  | PR |  | /past/thresholds |
+| [ ] | `src/data/threshold-analysis.ts` | 1238 |  | PR |  | /past/thresholds |
 | [ ] | `src/components/opinion-lazybag/DecisionFlowchart.tsx` | 1021 |  | PR | 2 | /opinion-lazybag |
 | [ ] | `src/data/quizzes/controversy.ts` | 809 |  | PR |  | /quiz /quiz/controversy |
 | [ ] | `src/data/quizzes/perspectives.ts` | 732 |  | PR |  | /quiz /quiz/perspectives |
 | [ ] | `src/data/quizzes/pending.ts` | 640 |  | PR |  | /quiz /quiz/pending |
+| [ ] | `src/app/past/thresholds/page.tsx` | 625 |  | PR |  | /past/thresholds |
 | [ ] | `src/data/quizzes/rights.ts` | 615 |  | PR |  | /quiz /quiz/rights |
 | [ ] | `src/components/opinion-lazybag/StanceSpectrum.tsx` | 580 |  | PR |  | （沒有路由 import 它，讀者目前看不到） |
-| [ ] | `src/app/past/thresholds/page.tsx` | 532 |  | PR |  | /past/thresholds |
 | [ ] | `src/app/past/page.tsx` | 459 |  | PR | 2 | /past |
 | [ ] | `src/app/present/page.tsx` | 458 |  | PR | 4 | /present |
 | [ ] | `src/app/preview/page.tsx` | 314 |  | PR |  | /preview |
-| [ ] | `src/components/threshold-analysis/EraComparisonStrip.tsx` | 222 |  | PR | 2 | /past/thresholds |
+| [ ] | `src/components/threshold-analysis/EraComparisonStrip.tsx` | 243 |  | PR | 2 | /past/thresholds |
 | [ ] | `src/components/opinion-lazybag/OpinionLazybag.tsx` | 159 |  | PR | 1 | （沒有路由 import 它，讀者目前看不到） |
+| [ ] | `src/components/threshold-analysis/ThresholdChart.tsx` | 129 |  | PR | 6 | /past/thresholds |
 | [ ] | `src/app/present/[id]/page.tsx` | 126 |  | PR | 3 | /present/[id] |
 | [ ] | `src/app/quiz/perspectives/page.tsx` | 123 |  | PR |  | /quiz/perspectives |
 | [ ] | `src/app/quiz/rights/page.tsx` | 119 |  | PR |  | /quiz/rights |
 | [ ] | `src/components/PresentDetail.tsx` | 117 |  | PR |  | /present/[id] |
 | [ ] | `src/app/quiz/pending/page.tsx` | 115 |  | PR |  | /quiz/pending |
 | [ ] | `src/app/quiz/controversy/page.tsx` | 108 |  | PR |  | /quiz/controversy |
+| [ ] | `src/components/threshold-analysis/SeriesBoundaryNote.tsx` | 102 |  | PR | 4 | /past/thresholds |
 | [ ] | `src/data/contributors.ts` | 101 |  | PR |  | /about |
 | [ ] | `src/app/opinion-lazybag/page.tsx` | 99 |  | PR |  | /opinion-lazybag |
 | [ ] | `src/components/threshold-analysis/ThresholdTooltip.tsx` | 99 |  | PR | 2 | /past/thresholds |
 | [ ] | `src/components/threshold-analysis/OchreBandFactors.tsx` | 97 |  | PR |  | /past/thresholds |
-| [ ] | `src/components/threshold-analysis/ThresholdChart.tsx` | 92 |  | PR | 5 | /past/thresholds |
 | [ ] | `src/app/quiz/page.tsx` | 91 |  | PR |  | /quiz |
 | [ ] | `src/components/threshold-analysis/ThresholdCaseAnalysis.tsx` | 82 |  | PR |  | /past/thresholds |
 | [ ] | `src/components/quiz/QuizResult.tsx` | 75 |  | PR | 1 | /quiz/controversy /quiz/pending /quiz/perspectives /quiz/rights |
 | [ ] | `src/app/about/page.tsx` | 72 |  | PR |  | /about |
-| [ ] | `src/components/threshold-analysis/SeriesBoundaryNote.tsx` | 57 |  | PR | 2 | /past/thresholds |
 | [ ] | `src/components/opposing-views/OpposingViewsSection.tsx` | 48 |  | PR |  | /present/[id] |
 | [ ] | `src/components/opinion-lazybag/OpinionScatterPlot.tsx` | 18 |  | PR | 3 | （沒有路由 import 它，讀者目前看不到） |
 | [ ] | `src/components/SharedPresent.tsx` | 17 |  | PR |  | /present /present/[id] |
@@ -421,4 +436,5 @@ M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check`
 | [ ] | `src/components/quiz/QuizProgress.tsx` | 4 |  | PR | 1 | /quiz/controversy /quiz/pending /quiz/perspectives /quiz/rights |
 | [ ] | `src/components/threshold-analysis/ChartAxes.tsx` | 4 |  | PR |  | /past/thresholds |
 | [ ] | `src/components/opinion-lazybag/OpinionTooltip.tsx` | 3 |  | PR | 1 | （沒有路由 import 它，讀者目前看不到） |
+| [ ] | `src/components/threshold-analysis/ThresholdBoundary.tsx` | 3 |  | PR |  | /past/thresholds |
 | [ ] | `src/components/opinion-lazybag/DimensionSelector.tsx` | 2 |  | PR |  | （沒有路由 import 它，讀者目前看不到） |
