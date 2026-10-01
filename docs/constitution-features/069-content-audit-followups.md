@@ -1,7 +1,7 @@
 ---
 id: 069
 title: 067 後續：查核工具自指舊路徑、綁進上線條件、紀年與閱讀順序入檔
-status: implement
+status: review
 source: 067 review R2 ＋ captain 2026-09-29 三項決定（聊天中裁示）
 started: 2026-09-29T18:59:22Z
 completed:
@@ -10,7 +10,69 @@ score: 0.8
 worktree: .worktrees/spacedock-ensign-069-content-audit-followups
 issue:
 pr:
-mod-block:
+mod-block: merge:pr-merge
+gates:
+    version: 1
+    records:
+        - id: gate:069:verify
+          stage: verify
+          attempts:
+            - id: gate-attempt:069-verify-1
+              briefing:
+                id: briefing:069:verify:attempt-1:revision-1
+                digest: sha256:d0b7e41604f060c2d0873549f9050aa386eb6ee84d82cd62cc12f14659e48024
+                room-ref: '@review/verify/briefing-1'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:069:verify:1
+                briefing: briefing:069:verify:attempt-1:revision-1
+                by: person:captain
+                at: "2026-09-30T18:50:08.462617Z"
+                decision: approve
+                reason: 'Captain approved 069 verify in chat 2026-09-30 (「核准」): facts verified against sources incl. Judicial Yuan example; P3-8 two conditions, 056 line unchanged, G-7 PASS; 19 paths correct; M6 only /about:38. V-1 split to a new small ticket per captain.'
+              application:
+                target-stage: review
+                state: consumed
+        - id: gate:069:review
+          stage: review
+          attempts:
+            - id: gate-attempt:069-review-1
+              briefing:
+                id: briefing:069:review:attempt-1:revision-1
+                digest: sha256:ebecfe82064586767c360ec497710c165aa6424bdd526706b90405eb69ad02c5
+                room-ref: '@review/review/briefing-1'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:069:review:1
+                briefing: briefing:069:review:attempt-1:revision-1
+                by: person:captain
+                at: "2026-09-30T21:46:59.911354Z"
+                decision: revise
+                reason: 'Captain chose 2026-09-30 (「照建議，文字核准」) at review: R-1 fix with captain-approved AGENTS.md rule-4 text (P3-8 列出的全部解除條件); R-2 fix (example 114年1月23日（2025年1月23日） without spaces); fresh re-review.'
+            - id: gate-attempt:069-review-2
+              briefing:
+                id: briefing:069:review:attempt-2:revision-1
+                digest: sha256:17cfe0af81fc9c0e8cb6e6a6f063f411fc5e7f9cda501de6dd11801655027766
+                room-ref: '@review/review/briefing-2'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:069:review:2
+                briefing: briefing:069:review:attempt-2:revision-1
+                by: person:captain
+                at: "2026-10-01T02:18:03.286513Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-09-30 (「approve all」): 069 review cycle 2 PASSED, captain-approved rule-4 text, no new findings.'
+              application:
+                target-stage: complete
+                state: pending
+review-round:
+    id: round:069:review:1
+    stage: review
+    cycle: 1
+    briefing:
+        id: briefing:069:review:round-1
+        digest: sha256:c8d7a5394313da2f74a7f6811303b31267db42f431d851d55d962cf339e6a7cd
+        room-ref: '@review/review/round-1'
 ---
 
 `067`（PR #42）已合併並封存。它的 review 與 captain 在 gate 上的決定留下四件要落地的事，本票一次處理。
