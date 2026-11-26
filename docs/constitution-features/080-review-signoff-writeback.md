@@ -412,3 +412,31 @@ review briefing:<32 位十六進位> v<版本號> ann:<annotation id>[,<annotati
 ### Summary
 
 第一期寫回路徑完成：`writeback plan` 只讀並產生計畫，owner 回覆「同意寫入 <計畫編號>」後 `apply` 重做全部檢查，經 Apps Script（與選單共用寫入、檢查、復原核心）逐篇全有或全無寫入，`undo` 只還原未被改過的格。兩件事要 first officer 注意：一是 PR #52 帶入 main 的守衛測試失敗，本票依 first officer 核准以 `site-data.mjs` 修正（`8d2c391`、`5baa1c6`，審閱頁輸出逐位元組不變）；二是行數 +2199 超出設計容差，主因是測試與防禦式解析。CLI 真實輸出結構、`gws` 呼叫格式與 Apps Script 範圍都未實測，列在 operations.md 的隔離表驗證步驟。
+
+## Stage Report: verify
+
+- DONE: Independently re-run every unit-level proof the implement report claims (AC-1..AC-4, AC-7, AC-8 unit, AC-11): full `node --test tests/*.test.mjs`, `npx tsc --noEmit`, `npm run build` with `src/data/*.json` sha256 before/after, and spot-check at least three of the reported mutations actually turn a test red.
+  在 `6a8a530` 重跑：全套 245 項 244 過、0 失敗、1 項線上測試略過；`tsc --noEmit` 結束碼 0；`npm run build` 結束碼 0，前後 `src/data/*.json` sha256 相同；`git diff --stat main...HEAD -- src/` 空白。
+  突變在暫存複本做，不動候選分支。8 個突變全部讓 `tests/review-writeback.test.mjs` 失敗，每個對應一條 AC：
+  AC-1 拿掉 `result.artifact.rev` 比對 → rev 不符案失敗。AC-2 忽略 `earlierVersion` → 舊版留言案失敗。AC-3 拿掉同意點名檢查 → 2 案失敗。
+  AC-4 指紋只比前 4 字元 → 64 字元全等案失敗。AC-7 Node 或 Apps Script 的 `signoff_ref` 檢查改成一律通過 → 各 7 案失敗。
+  AC-8 `undo` 拿掉「先比較再還原」→ undo 案失敗。Apps Script 拿掉請求指紋比對 → X11 案失敗。
+  守衛修正（`8d2c391`）：main 的程式跑 `tests/threshold-analysis.test.mjs`，「build 指令與寫出產線檔的程式都不得夾帶內容同步」失敗；分支上通過，且該測試檔沒有改動。
+- DONE: Check claims against sources: written columns and values match `scripts/sync-content.mjs` `validateApprovalBinding` and `scripts/content-fingerprint.mjs`; `signoff_ref` refuses links on both Node and Apps Script sides; render output for one T1 and one T2 page is byte-identical to main except the added fingerprint frontmatter and short code; no share link anywhere in the diff.
+  寫入欄：`writeReviewRows_` 寫 `review_decision`（先空白、重讀指紋後才寫 `Approved`）、`review_fingerprint`、`approved_by`、`approved_at`、`approved_fingerprint`、`reject_reason`，T1 另寫三個簽核欄；`status`、`current_fingerprint` 不寫。符合 `validateApprovalBinding`（`sync-content.mjs:429`）的必填欄與 ISO 檢查。
+  綁定實測（合成資料）：render 記下的 `sheet-fingerprint` 填進核可欄後，`buildTrack1`／`buildTrack2` 0 錯誤；Review 格式的 `signoff_ref` 讓 076 摘要判為有效；換成錯的指紋，同步回 3 筆錯誤。
+  `signoff_ref`：`writeback.mjs:43` 與 `approval-workflow.gs` 的樣式逐字相同；兩端都另擋 `http`、`/r/`、`#`。
+  render：以同一份合成 CSV 分別跑 main 與分支的 render。h1、h901（T1，在站上／不在）、d1、d901（T2）與 tldr 共五頁，差異只有「給編輯」區新增的版本短碼兩行，以及 `index.md` 新增的 `sheet-fingerprint` 一行。
+  連結：`git grep "review.spacedock.md/r/"` 只命中本票 AC-7 的指令原文。以程式把 `links.local.json` 的 61 條連結與分享碼逐一比對 diff 與全部受版控檔案，命中 0（只輸出計數）。
+  其他查證：`appsscript.json` 只要求 `spreadsheets.currentonly`，與 operations.md 所述相同。`teacher-signoff.mjs` 只要求 `signoff_ref` 非空白。
+  佔位資料掃描：新增行沒有 `某學者`、`某大學法律系`、`lorem ipsum`、`快速了解最新判決的5個重點`；測試資料一律標「合成」；沒有任何網站資料檔改動。
+- DONE: End with a clear PASSED or REJECTED verdict; confirm the deployment-only ACs are listed as captain steps (not claimed done), and route any finding through the review-finding disposition without touching the candidate.
+  部署 AC 已確認：AC-3、5、6、8、9、10 的實機部分與 AC-12 列為 operations.md〈Review 核可寫回〉第 6 段的 V-1 至 V-8，是 captain 步驟，實作報告沒有宣稱完成。以下三項發現都沒有改動候選分支：
+  F-1 行數超出容差：+2244／−70，超過設計第七節的上限（約 +1460）。四項證據：使用者與流程不受影響；沒有可觀察的損害；不涉及任何 AC；超出原因是測試（+883）與防禦式解析。分類 Needs decision：只有 captain 能改容差。建議 captain 在 gate 接受，不改程式。
+  F-2 owner 自己的 `approved` 依 `result.actor` 與留言 `by` 是否相等來排除，這兩個欄位的真實格式還沒查證（P-1）。格式不同時，T2／tldr 的計畫可能把 owner 的留言算成簽核。分類 Deferred risk：計畫清單會列出簽核者名字，第一期 X4 由 owner 逐一確認；T1 另要 `signers.local.json` 對照。升為 Material 的條件：P-1 證實兩者格式不同，或第二期開啟。
+  F-3 `undo` 用 `getValue()` 讀回的值與紀錄比對。若 Sheets 把 ISO 字串的 `approved_at` 轉成日期，這一格會列為「未還原」，不會被錯誤還原。分類 Deferred risk，由 V-5 在隔離表查證。
+  候選分支以外的事：本次 `verify` 以 GET 讀取 T1 發布版，S1 仍是 `signoff_by3-ˇ（簽核老師）`，`buildTrack1` 回傳 null。P-0 尚未完成。
+
+### Summary
+
+建議 **PASSED**。單元層級的 AC 都重跑通過，8 個突變全部讓測試失敗。寫入欄與同步的核可判定對得上，兩端都擋連結，render 輸出與 main 相比只多出指紋與版本短碼，repo 內沒有分享連結。發布版 CSV 只讀過一次，沒有寫正式試算表，沒有動任何 Review 連結，也沒有跑內容同步。需要 captain 處理兩件事：接受 F-1 的行數超出；修正 T1 S1 標題（P-0，今天仍未修正）。完成後才能執行 V-1 至 V-8。
