@@ -380,7 +380,8 @@ review briefing:<32 位十六進位> v<版本號> ann:<annotation id>[,<annotati
 - owner 自己的 `approved` 以決定結果的 `actor` 辨認並排除。舊版留言（`earlierVersion` 或別的 briefing）依 AC-2 不採計，清單另列「舊版簽核」供 owner 參考。
 - `index.md` 的 `sheet-fingerprint` 與審閱頁的版本短碼必須一致，否則 X5。這一條擋「index.md 被手改」。
 - 紀錄分頁由 captain 先建並保護；缺分頁或標題不符時 Apps Script 拒絕（X12），不自動建立。批次編號重複也拒絕。
-- `tests/threshold-analysis.test.mjs` 的「只有同步會寫產線兩檔」在 main（PR #52 之後）就已失敗：兩支 render 同時有寫檔呼叫與 `history.json` 字樣。本票把唯讀的上線檢查移到 `scripts/content-review/site-data.mjs`（無寫檔呼叫），commit `8d2c391`。審閱頁輸出與該守衛測試都不變。已向 first officer 報告，可單獨撤回。
+- `tests/threshold-analysis.test.mjs` 的「只有同步會寫產線兩檔」在 main 就已失敗。失敗由 PR #52（first officer 的 content-review 改動，不是本票）帶入：兩支 render 同時有寫檔呼叫與 `history.json`／`discussions.json` 字樣。first officer 2026-11-25 核准修法：把唯讀的上線檢查移到 `scripts/content-review/site-data.mjs`（無寫檔呼叫），`sheet.mjs` 不再提到 `src/data`。commits `8d2c391`（拆分）、`5baa1c6`（`sheet.mjs` 註解不再提到產線檔）。守衛測試一字未改，現在通過。
+  審閱頁位元組相同的證據：以同一份本機 CSV 夾具，分別用拆分前（`6ed24d6`）與拆分後的程式產生 T1 `h1`（在網站上）、`h901`（不在）與 T2 `d1`（在）、`d901`（不在）四頁，四頁逐位元組相同。
 
 **我不確定、要在隔離表驗證的事：**
 
@@ -395,7 +396,7 @@ review briefing:<32 位十六進位> v<版本號> ann:<annotation id>[,<annotati
 ## Stage Report: implement
 
 - DONE: Phase-1 writeback path built as designed (writeback.mjs plan/apply/undo, Apps Script approveRowsFromReview and undoReviewWriteback sharing the menu core, sheet-fingerprint recorded by render-t1/render-t2), with refusals X1–X13 enforced and no share link in any output.
-  commits `21b4ba7`（程式與測試）、`6ed24d6`（文件）、`8d2c391`（site-data.mjs）。選單 `reviewActiveRows_` 改呼叫共用核心 `writeReviewRows_`；`tests/teacher-signoff.test.mjs` 一字未改全過（AC-10 單元部分）。X4 是 owner 步驟，程式不判斷。
+  commits `21b4ba7`（程式與測試）、`6ed24d6`（文件）、`8d2c391` 與 `5baa1c6`（site-data.mjs，修正 PR #52 帶入 main 的守衛測試失敗，first officer 核准；拆分前後 T1、T2 各兩頁逐位元組相同）。選單 `reviewActiveRows_` 改呼叫共用核心 `writeReviewRows_`；`tests/teacher-signoff.test.mjs` 一字未改全過（AC-10 單元部分）。X4 是 owner 步驟，程式不判斷。
 - DONE: AC-1..AC-4, AC-7, AC-8 (unit-level) and AC-11 proven on the branch with tests that fail when the guarded check is removed; synthetic fixtures labelled as synthetic, never as probe evidence.
   `tests/review-writeback.test.mjs` 83 項，檔頭標明「合成，非 probe 證據」。以 13 個突變逐一驗證，每個都讓測試失敗：
   AC-1：拿掉 `result.artifact.rev` 比對 → 「rev 不符：X2、Apps Script 0 次」失敗。另 5 案（缺決定、revise、hold、binding: no、briefing 不符）斷言 X1 且呼叫 0 次。
@@ -410,4 +411,4 @@ review briefing:<32 位十六進位> v<版本號> ann:<annotation id>[,<annotati
 
 ### Summary
 
-第一期寫回路徑完成：`writeback plan` 只讀並產生計畫，owner 回覆「同意寫入 <計畫編號>」後 `apply` 重做全部檢查，經 Apps Script（與選單共用寫入、檢查、復原核心）逐篇全有或全無寫入，`undo` 只還原未被改過的格。兩件事要 first officer 注意：一是 main 上既有的守衛測試失敗，本票以 `site-data.mjs` 修正（`8d2c391`，可單獨撤回）；二是行數 +2199 超出設計容差，主因是測試與防禦式解析。CLI 真實輸出結構、`gws` 呼叫格式與 Apps Script 範圍都未實測，列在 operations.md 的隔離表驗證步驟。
+第一期寫回路徑完成：`writeback plan` 只讀並產生計畫，owner 回覆「同意寫入 <計畫編號>」後 `apply` 重做全部檢查，經 Apps Script（與選單共用寫入、檢查、復原核心）逐篇全有或全無寫入，`undo` 只還原未被改過的格。兩件事要 first officer 注意：一是 PR #52 帶入 main 的守衛測試失敗，本票依 first officer 核准以 `site-data.mjs` 修正（`8d2c391`、`5baa1c6`，審閱頁輸出逐位元組不變）；二是行數 +2199 超出設計容差，主因是測試與防禦式解析。CLI 真實輸出結構、`gws` 呼叫格式與 Apps Script 範圍都未實測，列在 operations.md 的隔離表驗證步驟。
