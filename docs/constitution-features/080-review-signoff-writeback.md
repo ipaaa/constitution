@@ -369,3 +369,45 @@ review briefing:<32 位十六進位> v<版本號> ann:<annotation id>[,<annotati
 ### Summary
 
 選定第一期流程：first officer 唯讀產生計畫，owner 在 Review 確認簽核者已登入並點名計畫編號後，經 Apps Script API 寫入核可與簽核欄，並留紀錄分頁供 CAS 式退回。關鍵發現有三：Review CLI 目前分不出已登入留言，所以第一期由 owner 確認；正式表 T1 的 S1 標題被打成 `signoff_by3-ˇ`，同步與附簽核選單現在都不能用；079 照現狀合併會擋下走 Review 核可的 T1 列。待船長決定 D-0 至 D-3。
+
+## 實作紀錄（implement 階段，2026-11-25）
+
+依 captain 2026-11-25 的 D-0 至 D-3 決定施工。D-1 採機制 A（Apps Script API 執行）。D-2：本票不改選單（AC-10），拿掉步驟寫在 `docs/content-pipeline/operations.md`〈Review 核可寫回〉第 5 段。D-0（S1 標題）由 captain 手動處理，列為前提 P-0。079 不在本票範圍。
+
+**設計以外的決定（自行決定，告知即可）：**
+
+- 新增本機檔 `docs/content-review/signers.local.json`（不進 git）：Review 顯示名稱對老師代稱。理由：試算表發布版是公開的，`signoff_by` 只能寫代稱。沒有對照的簽核者，該篇拒絕（X10），程式不猜。
+- owner 自己的 `approved` 以決定結果的 `actor` 辨認並排除。舊版留言（`earlierVersion` 或別的 briefing）依 AC-2 不採計，清單另列「舊版簽核」供 owner 參考。
+- `index.md` 的 `sheet-fingerprint` 與審閱頁的版本短碼必須一致，否則 X5。這一條擋「index.md 被手改」。
+- 紀錄分頁由 captain 先建並保護；缺分頁或標題不符時 Apps Script 拒絕（X12），不自動建立。批次編號重複也拒絕。
+- `tests/threshold-analysis.test.mjs` 的「只有同步會寫產線兩檔」在 main（PR #52 之後）就已失敗：兩支 render 同時有寫檔呼叫與 `history.json` 字樣。本票把唯讀的上線檢查移到 `scripts/content-review/site-data.mjs`（無寫檔呼叫），commit `8d2c391`。審閱頁輸出與該守衛測試都不變。已向 first officer 報告，可單獨撤回。
+
+**我不確定、要在隔離表驗證的事：**
+
+- `subspace-relay-client feedback --json` 與 `decision` 的真實欄位結構。程式依 `llms.txt` 與設計第一節 R2–R6 推定，讀不懂的結構一律不採計（只會造成 X1／X3，不會放行）。P-1（AC-12）查證前，第一次真實 `plan` 的結果要由 first officer 對照 Review 頁面人工確認。
+- `gws script scripts run` 的呼叫格式。本機 `gws` 0.22.5 載入 API 定義時失敗（`File exists (os error 17)`），未能實測。
+- `spreadsheets.currentonly` 範圍與 `getActiveSpreadsheet()` 在 API 執行下是否可用。不可用時的改法寫在 operations.md 第 2 段。
+
+**部署相關 AC（未完成，captain 執行）：** AC-3、AC-5、AC-6、AC-8、AC-9、AC-10 的實機部分與 AC-12（P-1），步驟為 operations.md〈Review 核可寫回〉第 6 段 V-1 至 V-8，前提 P-0。本票沒有對正式 SSOT 做任何寫入或乾跑。
+
+**行數超出預估：** 合計 +2199／−68，設計預估 +800～1170（容差上限約 +1460）。主要來自：測試以真正的 render 產生審閱頁並用同一份假試算表驅動 Node 與 Apps Script（+883）；writeback 對未文件化的 CLI 輸出做防禦式解析（+575）；Apps Script 的紀錄分頁與退回（+343）。沒有刪減驗證來壓行數。
+
+## Stage Report: implement
+
+- DONE: Phase-1 writeback path built as designed (writeback.mjs plan/apply/undo, Apps Script approveRowsFromReview and undoReviewWriteback sharing the menu core, sheet-fingerprint recorded by render-t1/render-t2), with refusals X1–X13 enforced and no share link in any output.
+  commits `21b4ba7`（程式與測試）、`6ed24d6`（文件）、`8d2c391`（site-data.mjs）。選單 `reviewActiveRows_` 改呼叫共用核心 `writeReviewRows_`；`tests/teacher-signoff.test.mjs` 一字未改全過（AC-10 單元部分）。X4 是 owner 步驟，程式不判斷。
+- DONE: AC-1..AC-4, AC-7, AC-8 (unit-level) and AC-11 proven on the branch with tests that fail when the guarded check is removed; synthetic fixtures labelled as synthetic, never as probe evidence.
+  `tests/review-writeback.test.mjs` 83 項，檔頭標明「合成，非 probe 證據」。以 13 個突變逐一驗證，每個都讓測試失敗：
+  AC-1：拿掉 `result.artifact.rev` 比對 → 「rev 不符：X2、Apps Script 0 次」失敗。另 5 案（缺決定、revise、hold、binding: no、briefing 不符）斷言 X1 且呼叫 0 次。
+  AC-2：忽略 `earlierVersion` → 舊版案失敗；節清單寫死兩節 → T2「少貓頭鷹短評」與節清單解析兩案失敗；採計 owner 自己的 approved → owner 案失敗。
+  AC-3：拿掉同意點名檢查 → 「未點名」「點名別的編號」兩案失敗；拿掉 apply 重做比對 → 「計畫後多一則留言：X13」失敗。
+  AC-4：T1 十欄、T2 全部發布欄與 `case_ref`／`stance`、T2 前插一列、tldr 改一點或多一點，逐案斷言 X6；指紋改成只比前 4 字元 → 「64 字元全等」案失敗；render 不記指紋 → 51 案失敗。
+  AC-7：拿掉 Apps Script 的 `isReviewSignoffRef_` → 6 案失敗；拿掉 Node 端連結檢查 → 7 案失敗。CLI 以合成 relay 執行 `plan`，stdout、stderr、計畫檔、index.md 都不含連結；relay 錯誤訊息裡的連結被遮掉。`git grep -n "review.spacedock.md/r/"` 只命中本票 AC-7 的指令原文。
+  AC-8（單元）：拿掉「先比較再還原」→ undo 案失敗（被手改的格被蓋回）。另：拿掉 Apps Script 的請求指紋比對 → X11 案失敗；忽略 `dryRun` → AC-9 單元案失敗。
+  AC-11：`git diff --stat main...HEAD -- src/` 空白；`sync-content.mjs` 只加匯出（+3）；`node --test tests/*.test.mjs` 245 項 244 過、0 失敗、1 項既有的線上測試略過；`tsc --noEmit` 與 `next build` 結束碼 0；build 前後 `src/data/*.json` sha256 相同。
+- DONE: Deployment-dependent ACs (AC-3/5/6/8/9/10 live parts, AC-12 P-1) left as a captain-runnable step list for the isolated test sheet, not claimed done; no write or dry run against the production SSOT.
+  `docs/content-pipeline/operations.md`〈Review 核可寫回〉第 6 段 V-1 至 V-8，前提 P-0（S1 標題）。AC-5 另有單元測試：寫回後 `buildTrack1`／`buildTrack2` 0 錯誤、076 摘要判 T1 列有效。未讀取 `links.local.json`，未發布、修訂或撤回任何連結，未改 `docs/content-review/*/` 的 article 紀錄。
+
+### Summary
+
+第一期寫回路徑完成：`writeback plan` 只讀並產生計畫，owner 回覆「同意寫入 <計畫編號>」後 `apply` 重做全部檢查，經 Apps Script（與選單共用寫入、檢查、復原核心）逐篇全有或全無寫入，`undo` 只還原未被改過的格。兩件事要 first officer 注意：一是 main 上既有的守衛測試失敗，本票以 `site-data.mjs` 修正（`8d2c391`，可單獨撤回）；二是行數 +2199 超出設計容差，主因是測試與防禦式解析。CLI 真實輸出結構、`gws` 呼叫格式與 Apps Script 範圍都未實測，列在 operations.md 的隔離表驗證步驟。
