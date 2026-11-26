@@ -13,7 +13,8 @@
 // (feature 080; see sheet-fingerprint.mjs). Page and fingerprint come from one read of the sheet.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { loadTrack1, SHEET_NAME, today as readDate, onSite, pageFingerprint } from './sheet.mjs';
+import { loadTrack1, SHEET_NAME, today as readDate, pageFingerprint } from './sheet.mjs';
+import { onSiteT1 } from './site-data.mjs';
 import { recordForPage, shortCodeLine } from './sheet-fingerprint.mjs';
 
 // Live preview deployment (noindex). The past page has no per-entry link; its search box jumps to an entry.
@@ -95,7 +96,7 @@ const problemLines = problems.length
   ? `>\n${problems.map((p) => `> ⚠ ${p}`).join('\n>\n')}\n`
   : '';
 
-const live = onSite('history.json', row.id);
+const live = onSiteT1(row.id);
 const { entries, failure } = await pageFingerprint('T1', row.id);
 const searchTerm = has(r.ruling_id) ? safe(r.ruling_id) : safe(r.year);
 

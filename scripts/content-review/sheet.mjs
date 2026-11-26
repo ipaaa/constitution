@@ -151,12 +151,7 @@ export async function loadTrack2() {
   return rows;
 }
 
-// Is the row on the site today? The site shows what src/data/*.json holds (read-only here).
-// The sheet's status column is not reliable for this: the published CSV can show 「載入中…」.
-export function onSite(file, id) {
-  const rows = JSON.parse(readFileSync(new URL(`src/data/${file}`, ROOT), 'utf8'));
-  return rows.some((r) => r.id === id);
-}
+// Whether a row is on the site lives in site-data.mjs (read-only, no write call).
 
 // ---------------------------------------------------------------------------
 // Content fingerprints (feature 080). Same header parsing, records and Track 2 sequence as the site

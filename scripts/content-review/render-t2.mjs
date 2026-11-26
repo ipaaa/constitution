@@ -13,7 +13,8 @@
 // (feature 080; tldr records one per site_tldr row) and prints the 8-character short code in 給編輯.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { loadTrack2, SHEET_NAME, today as readDate, onSite, pageFingerprint } from './sheet.mjs';
+import { loadTrack2, SHEET_NAME, today as readDate, pageFingerprint } from './sheet.mjs';
+import { onSiteT2 } from './site-data.mjs';
 import { recordForPage, shortCodeLine } from './sheet-fingerprint.mjs';
 
 const SITE = 'https://constitution-nine.vercel.app';
@@ -94,7 +95,7 @@ ${has(row.owl_comment) ? '> ⚠ **AI 初擬：** 標有 `AI 初擬` 的貓頭鷹
 >
 > 每一節都 \`approved\` 就完成。頁面上的 Approve 按鈕不用按。
 >
-${onSite('discussions.json', row.id) ? `> [看上線畫面](${live})` : '> 這一則還沒上線，沒有上線畫面可對照。'}
+${onSiteT2(row.id) ? `> [看上線畫面](${live})` : '> 這一則還沒上線，沒有上線畫面可對照。'}
 ${problemLines}
 ---
 

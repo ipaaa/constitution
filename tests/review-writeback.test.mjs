@@ -46,7 +46,7 @@ const LOG_FIELDS = [
   'batch_id', 'written_at', 'sheet', 'row_key', 'sheet_row', 'fingerprint', 'briefing', 'version', 'rev',
   'decision_at', 'field', 'old_value', 'new_value', 'undone_at',
 ];
-// 合成連結。拼接產生，讓 `git grep "review.spacedock.md/r/"` 在 repo 內維持空白（AC-7）。
+// 合成連結。拼接產生，讓 AC-7 的 git grep 分享連結檢查在 repo 內維持空白。
 const SYN_URL = ['https://review.spacedock.md', 'r', 'SYNTHETIC-not-a-real-link'].join('/');
 const BRIEFINGS = { h901: 'briefing:' + 'a1'.repeat(16), d901: 'briefing:' + 'b2'.repeat(16), tldr: 'briefing:' + 'c3'.repeat(16) };
 const ann = (n) => `annotation:${String(n).padStart(32, '0')}`;
