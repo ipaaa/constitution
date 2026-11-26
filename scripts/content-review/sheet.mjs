@@ -3,9 +3,9 @@
 // Uses the same published CSV URLs as the site sync (TRACK_1_CSV_URL, TRACK_2_CSV_URL,
 // SITE_TLDR_CSV_URL in .env.local). Unlike the sync, it keeps every row that has content,
 // whatever its status: rows still at "Needs review" are exactly the ones teachers must see.
-// It never writes to the sheet or to src/data/.
+// It never writes to the sheet or to the site data files (whether a row is on the site: site-data.mjs).
 //
-// Rows come back in the shapes the renderers already use (history.json / discussions.json),
+// Rows come back in the shapes the renderers already use (the site's Track 1 / Track 2 records),
 // plus `status` and `sheetRow` (the row number in the sheet, header = row 1).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
