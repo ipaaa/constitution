@@ -11,6 +11,17 @@ issue:
 pr:
 mod-block:
 id: 080
+gates:
+    version: 1
+    records:
+        - id: gate:080:verify
+          stage: verify
+          attempts:
+            - id: gate-attempt:080-verify-1
+              briefing:
+                id: briefing:080:verify:attempt-1:revision-1
+                digest: sha256:a2f61991462c4452b9a0817d8119ed4ad885000f278ac990f3141e498356f6ec
+                room-ref: '@review/verify/briefing-1'
 ---
 
 ## 要解決的問題

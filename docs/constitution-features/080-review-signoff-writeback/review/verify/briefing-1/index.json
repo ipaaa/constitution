@@ -1,0 +1,15 @@
+{
+  "type": "Briefing",
+  "version": "1",
+  "id": "briefing:080:verify:attempt-1:revision-1",
+  "question": "080 驗證通過嗎？可以進入審查（review）嗎？",
+  "artifacts": [
+    {
+      "id": "artifact:080:verify:attempt-1:revision-1:item-1",
+      "uri": "git-root://main/4b9c6571a3909f9940b6036dda123b9b7c877bbb/docs/constitution-features/080-review-signoff-writeback.md",
+      "rev": "sha256:1d03312159da9ae767e459033750de2f5dc3e74d5b4c058da5c6a899b062c6e7",
+      "mediaType": "text/markdown",
+      "summary": "驗證 worker 建議 PASSED：單元 AC 重跑通過、8 個突變皆使測試失敗、寫入欄符合同步核可規則、兩端擋連結、render 只多指紋與短碼。待決：F-1 行數超出容差（建議接受）；P-0 S1 標題仍未修正。"
+    }
+  ]
+}
