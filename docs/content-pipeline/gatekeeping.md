@@ -1,7 +1,7 @@
 # 內容把關總覽
 
 **狀態**：evergreen
-**最後查核**：2026-11-17（第 2 章老師一節、第 3 章 B 類，feature 076）
+**最後查核**：2026-11-25（第 5 章新增「Review 核可寫回」一列，feature 080）
 **負責人**：captain
 
 這份文件回答一件事：**現在有哪些把關、各擋什麼、擋不到什麼、缺口對應哪張票。**
@@ -128,6 +128,7 @@
 | 防線 | 擋什麼 | 擋不到什麼 | 機械或人工 | 正本 |
 |---|---|---|---|---|
 | 核可版本綁定（同步端） | 核可後被改過的內容、缺漏或偽造的核可紀錄、指紋不符的列。任一列不符，整份不寫 | 核可者本身看錯的內容。綁定只證明「核可的就是這一版」，不證明這一版正確 | `機械`：`node --test tests/approval-content-version-binding.test.mjs` | [`docs/content-pipeline/design.md`](design.md) 修訂紀錄 2026-09-03 |
+| Review 核可寫回（`080`） | 沒有 owner binding approve 的篇、`rev` 不符的審閱頁、缺簽的節、審閱頁產生後被改過的列、含連結的 `signoff_ref`、owner 沒有點名計畫編號的批次。寫入當下指紋不符或 `status` 沒變成 `Approved` 時全部還原 | 留言者有沒有登入：第一期程式分不出，由 owner 在 Review 頁面確認。owner 確認錯人。寫入試算表不等於上線，上線仍靠同步與 PR | `機械`：`node --test tests/review-writeback.test.mjs`（合成資料）；登入確認為 `人工（有記錄）`：由 owner，同意記錄在該篇 `index.md` 的 `## Review record` | [`docs/content-pipeline/operations.md`](operations.md)〈Review 核可寫回〉 |
 | 試算表保護範圍 A／B／C | 投稿者改公式欄、審核欄與標題列 | 擁有者手改公式欄；整列刪除；第 1001 列之後的列 | `人工（有記錄）`：由 captain 設定，Google 試算表執行。repo 內沒有可重跑的檢查。有效性靠 captain 以投稿者帳號做的行為測試，記在 `050` 票 S7 | [`docs/constitution-features/_archive/050-ssot-approval-deployment.md`](../constitution-features/_archive/050-ssot-approval-deployment.md) 步驟 6 |
 | 同步前置檢查 | 缺欄或標題對不上、`status` 值不合法、已核可列的必填欄空白、`id` 重複、核可後 0 筆、5 組已知佔位字串。任一項失敗，整份不寫 | 刪掉少數幾列：同步只在核可後 0 筆時中止，筆數下降時照常寫出。兩列標題相同。內容是 AI 生成或編造的 | `機械`：`node --test tests/approval-content-version-binding.test.mjs`（檢查本身在 `scripts/sync-content.mjs`，只在發布時執行） | [`docs/content-pipeline/operations.md`](operations.md)〈同步〉與〈錯誤與復原〉 |
 | PR 的 JSON diff 與預覽審閱 | 同步產生的兩個 JSON 裡看得見的錯：少了一筆、多了測試字串、畫面壞掉 | 不經同步的內容。看起來合理但事實錯誤的內容 | `人工`：由 captain | [`docs/content-pipeline/operations.md`](operations.md)〈同步〉 |

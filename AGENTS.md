@@ -33,6 +33,9 @@ node scripts/sync-content.mjs
 > 正式 SSOT 已於 2026-09-29 套用核可版本綁定（feature 050）。兩帳號隔離 probe 已於 2026-09-21 完成（feature 044）。
 > 「不得補造 probe 證據」仍然有效。
 
+`node scripts/content-review/writeback.mjs apply` 會寫正式試算表的核可欄（feature 080）。
+只有 owner 回覆「同意寫入 <計畫編號>」點名該計畫後，才可執行。`undo` 也只在 owner 要求時執行。
+
 ### 2. 不要手改 `src/data/*.json`
 
 那兩個檔是產物，不是原始資料。原始資料在 Google 試算表。

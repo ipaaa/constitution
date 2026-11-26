@@ -74,6 +74,7 @@ Slug 等於試算表的 row id（例如 `h1`）。
 | `review-expiry` | ISO 8601 | 分享連結到期時間 |
 | `owner-decision` | enum | approve, revise, hold，或空白（尚未決定） |
 | `owner-decided-at` | ISO 8601 | owner 決定的時間 |
+| `sheet-fingerprint` | string | 產生審閱頁時該列的內容指紋（64 字元十六進位）。`tldr` 為 `order=指紋` 以逗號連接的四組。由 `render-t1.mjs`／`render-t2.mjs` 寫入，**不手填**。寫回試算表時比對（feature 080） |
 
 ## Stages
 
@@ -114,6 +115,10 @@ Terminal。owner 已核可目前版本。`verdict: PASSED`，`completed` 設為�
 
 > 這只代表審稿通過。網站上線仍由試算表的核可機制（`review_decision`／`approved_by`，見 feature 040、050）把關，本流程目前不寫回試算表。
 
+> **2026-11-25 補述（feature 080）：上一句「本流程目前不寫回試算表」已不成立。**
+> owner 核可後，first officer 以 `writeback plan` 列出要寫入的篇。owner 在 Review 頁面確認簽核者已登入，回覆「同意寫入 <計畫編號>」後，first officer 以 `writeback apply` 寫入試算表的核可欄。
+> 寫入試算表仍不等於上線。上線要有人明確要求同步，跑完開 PR。步驟見 [`../content-pipeline/operations.md`](../content-pipeline/operations.md)〈Review 核可寫回〉。原句保留。
+
 ## Workflow-specific rules
 
 - **分享連結不進 git。** 連結只寫在 `links.local.json`；`INDEX.md` 由它產生，也不進 git。換電腦或交接時，另外把 `links.local.json` 交給對方。
@@ -121,6 +126,8 @@ Terminal。owner 已核可目前版本。`verdict: PASSED`，`completed` 設為�
 - **試算表是正本。** 審閱頁是匯出物；內容修改一律回到試算表。
 - **不執行 `npm run sync-content`，不手改 `src/data/*.json`。** 見 `AGENTS.md`。
 - **只有 owner 的 binding 決定算數。** `feedback` 顯示 `binding: no` 的決定只記錄。
+- **寫入試算表要 owner 點名計畫編號。** `writeback apply` 只在 owner 回覆「同意寫入 <計畫編號>」之後執行，`--consent` 帶回覆原文。`undo` 也只在 owner 要求時執行。
+- **`sheet-fingerprint` 不手填。** 沒有它的審閱頁（2026-11-25 的 v1）要重新產生並 `revise`，才能寫回。
 
 ## Workflow State
 
@@ -136,6 +143,19 @@ spacedock status --workflow-dir docs/content-review
 
 - T1：`node scripts/content-review/render-t1.mjs <row-id> docs/content-review/<row-id>/<row-id>.md`。版面模擬 `/past` 卡片，分「左半邊｜憲法原則」「右半邊｜大法官解釋」兩節。
 - T2：`node scripts/content-review/render-t2.mjs <row-id> docs/content-review/<row-id>/<row-id>.md`。版面模擬 `/present/{id}` 文章頁，分「出處資訊」「重點整理」「貓頭鷹短評」三節（短評空白則不出現，與網站相同）；`tldr` 照列表頁「1 分鐘看懂」，只有一節。原始出處只有明確 404／410 才標為問題（Facebook、YouTube 常擋自動檢查）。網站的「反方觀點」（`Track 2_opposing`）目前無資料，有資料時再加一節。
+
+兩支 render 都會在輸出檔旁的 `index.md` 寫入 `sheet-fingerprint`，並在「給編輯」區印 8 字元版本短碼。`index.md` 不存在時只印提示，不記指紋；建立 `index.md` 後重新產生。試算表標題解析失敗時，審閱頁照常產生，短碼位置寫「無法計算」，`sheet-fingerprint` 會被移除。
+
+寫回試算表（feature 080，第一期）：
+
+```bash
+node scripts/content-review/writeback.mjs plan --approved           # 只讀；或列出 row id
+node scripts/content-review/writeback.mjs apply <計畫編號> --consent "<owner 的回覆原文>"
+node scripts/content-review/writeback.mjs apply <計畫編號> --dry-run  # 不寫任何格
+node scripts/content-review/writeback.mjs undo <批次編號>
+```
+
+計畫檔 `writeback-plan.local.json` 與簽核者代稱對照 `signers.local.json` 都不進 git。輸出不含分享連結。
 
 T2 索引：`node scripts/content-review/build-index-t2.mjs` 產生 `INDEX-T2.md`（不進 git），依網站分類分組（1 分鐘看懂、民間報告、學者文章、影片）；連結記在 `links.local.json` 的 `_index_t2`。
 
