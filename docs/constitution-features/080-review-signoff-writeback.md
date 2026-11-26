@@ -1,12 +1,12 @@
 ---
 title: Review 核可寫回試算表（取代試算表審核選單）
-status: design
+status: implement
 source: captain 2026-11-25（content-review 審稿流程討論）
 started: 2026-11-25T23:01:11Z
 completed:
 verdict:
 score:
-worktree:
+worktree: .worktrees/spacedock-ensign-080-review-signoff-writeback
 issue:
 pr:
 mod-block:
