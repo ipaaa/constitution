@@ -9,8 +9,12 @@
 //   貓頭鷹短評 (owl_comment; omitted when empty, as on the site) → 給編輯 (quote).
 // 貓頭鷹短評 is tagged `AI 初擬` (captain 2026-11-25, docs/health-check/TODO.md P1-6).
 // The `tldr` row renders as the list page's 1-minute summary box instead.
+// Also records the content fingerprint as `sheet-fingerprint` in the index.md next to <out-file>
+// (feature 080; tldr records one per site_tldr row) and prints the 8-character short code in 給編輯.
 import { writeFileSync } from 'node:fs';
-import { loadTrack2, SHEET_NAME, today as readDate, onSite } from './sheet.mjs';
+import { dirname, join } from 'node:path';
+import { loadTrack2, SHEET_NAME, today as readDate, onSite, pageFingerprint } from './sheet.mjs';
+import { recordForPage, shortCodeLine } from './sheet-fingerprint.mjs';
 
 const SITE = 'https://constitution-nine.vercel.app';
 const [rowId, outFile] = process.argv.slice(2);
@@ -30,6 +34,7 @@ const safe = (v) => (has(v) ? String(v).trim() : '（空白）').replace(/~/g, '
 const categoryLabel = { 'Scholar Articles': '學者文章', 'NGO Reports': '民間報告', Reels: '影片', 'Official TL;DR': '1 分鐘看懂' };
 const cat = categoryLabel[row.category] ?? safe(row.category);
 const isTldr = row.id === 'tldr';
+const { entries, failure } = await pageFingerprint(isTldr ? 'TLDR' : 'T2', row.id);
 
 // Many hosts (Facebook, YouTube) refuse automated checks, so only a clear 404/410 counts as broken.
 async function checkLink(url) {
@@ -103,8 +108,11 @@ ${content}
 >
 > 試算表分頁 \`${row.tab ?? 'Track 2_discussion'}\`，列 \`${row.id}\`（第 ${row.sheetRow} 列），試算表狀態 \`${row.status || '空白'}\`。內容直接讀自試算表 ${SHEET_NAME}（${readDate()} 讀取）。修改一律回到試算表。版面對照 \`src/app/present/[id]/page.tsx\`${isTldr ? '（tldr 對照列表頁的「1 分鐘看懂」）' : ''}。
 >
+> ${shortCodeLine(entries, failure)}
+>
 > 預覽元素對應的試算表欄位：${isTldr ? '標題 `title`；各點 `abstract`（每行一點）；出處 `link`' : '標籤 `vibe`；日期 `year`；標題 `title`；作者 `author`；分類 `category`；原始出處 `link`；重點整理 `abstract`；貓頭鷹短評 `owl_comment`'}
 `;
 
 if (outFile) writeFileSync(outFile, md);
 else process.stdout.write(md);
+recordForPage(outFile ? join(dirname(outFile), 'index.md') : null, entries);

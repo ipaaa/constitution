@@ -8,9 +8,13 @@
 //      Not a `##` section, so it needs no sign-off.
 //   2. 審閱內容 — top-level H1 with a red marker; mirrors the live card in src/app/past/page.tsx, in the phone order
 //      (left panel, then right panel). One `##` section per panel; nothing but site text here.
-//   3. 給編輯 — quote block: source snapshot and the sheet column behind each element.
+//   3. 給編輯 — quote block: source snapshot, the 8-character version short code, and the sheet column behind each element.
+// Also records the row's content fingerprint as `sheet-fingerprint` in the index.md next to <out-file>
+// (feature 080; see sheet-fingerprint.mjs). Page and fingerprint come from one read of the sheet.
 import { writeFileSync } from 'node:fs';
-import { loadTrack1, SHEET_NAME, today as readDate, onSite } from './sheet.mjs';
+import { dirname, join } from 'node:path';
+import { loadTrack1, SHEET_NAME, today as readDate, onSite, pageFingerprint } from './sheet.mjs';
+import { recordForPage, shortCodeLine } from './sheet-fingerprint.mjs';
 
 // Live preview deployment (noindex). The past page has no per-entry link; its search box jumps to an entry.
 const SITE_PAST_URL = 'https://constitution-nine.vercel.app/past';
@@ -92,6 +96,7 @@ const problemLines = problems.length
   : '';
 
 const live = onSite('history.json', row.id);
+const { entries, failure } = await pageFingerprint('T1', row.id);
 const searchTerm = has(r.ruling_id) ? safe(r.ruling_id) : safe(r.year);
 
 const md = `> # 🟦 使用說明
@@ -132,6 +137,8 @@ ${right}
 >
 > 試算表分頁 \`Track 1_history\`，列 \`${row.id}\`。第 ${row.sheetRow} 列，試算表狀態 \`${row.status || '空白'}\`。內容直接讀自試算表 ${SHEET_NAME}（${readDate()} 讀取）。修改一律回到試算表。版面對照 \`src/app/past/page.tsx\`。
 >
+> ${shortCodeLine(entries, failure)}
+>
 > 預覽元素對應的試算表欄位：
 >
 > - 左半邊：分類標籤 \`category\`；章節標題 \`textbook.chapter\`（空白則不顯示）；原則內文 \`textbook.content\`；手寫句 \`textbook.handwriting\`
@@ -140,3 +147,4 @@ ${right}
 
 if (outFile) writeFileSync(outFile, md);
 else process.stdout.write(md);
+recordForPage(outFile ? join(dirname(outFile), 'index.md') : null, entries);
