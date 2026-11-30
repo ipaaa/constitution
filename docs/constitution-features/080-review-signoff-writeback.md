@@ -1,6 +1,6 @@
 ---
 title: Review 核可寫回試算表（取代試算表審核選單）
-status: verify
+status: review
 source: captain 2026-11-25（content-review 審稿流程討論）
 started: 2026-11-25T23:01:11Z
 completed:
@@ -22,6 +22,17 @@ gates:
                 id: briefing:080:verify:attempt-1:revision-1
                 digest: sha256:a2f61991462c4452b9a0817d8119ed4ad885000f278ac990f3141e498356f6ec
                 room-ref: '@review/verify/briefing-1'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:080:verify:1
+                briefing: briefing:080:verify:attempt-1:revision-1
+                by: person:captain
+                at: "2026-11-30T21:16:48.515392Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-11-30: 080 verify PASSED, advance to review; accepts F-1 line-count overrun.'
+              application:
+                target-stage: review
+                state: consumed
 ---
 
 ## 要解決的問題
