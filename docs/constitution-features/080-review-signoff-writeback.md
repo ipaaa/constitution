@@ -41,6 +41,17 @@ gates:
                 id: briefing:080:review:attempt-1:revision-1
                 digest: sha256:c5053bcdfb2b257a725c7b940d294bc360c5a6c1eaf800ff9de15333224d918e
                 room-ref: '@review/review/briefing-1'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:080:review:1
+                briefing: briefing:080:review:attempt-1:revision-1
+                by: person:captain
+                at: "2026-11-30T21:47:55.273143Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-11-30 (「080 approve」): review PASSED, R-1 fixed (a5836d9), R-2 declined as deferred risk.'
+              application:
+                target-stage: complete
+                state: pending
 ---
 
 ## 要解決的問題
