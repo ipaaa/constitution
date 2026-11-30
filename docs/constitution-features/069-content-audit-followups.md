@@ -1,7 +1,7 @@
 ---
 id: 069
 title: 067 後續：查核工具自指舊路徑、綁進上線條件、紀年與閱讀順序入檔
-status: verify
+status: review
 source: 067 review R2 ＋ captain 2026-09-29 三項決定（聊天中裁示）
 started: 2026-09-29T18:59:22Z
 completed:
@@ -38,6 +38,17 @@ gates:
                 id: briefing:069:verify:attempt-2:revision-1
                 digest: sha256:1df12d826434a137fe08a141f58877cdfde325436a1a6ad37a2a18caa7f0d82f
                 room-ref: '@review/verify/briefing-2'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:069:verify:2
+                briefing: briefing:069:verify:attempt-2:revision-1
+                by: person:captain
+                at: "2026-11-30T21:47:55.041197Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-11-30 (「069 核可」): verify cycle 2 PASSED on main-merged HEAD 8fc6be1; advance to review.'
+              application:
+                target-stage: review
+                state: consumed
         - id: gate:069:review
           stage: review
           attempts:
