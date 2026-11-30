@@ -1,7 +1,7 @@
 ---
 id: 069
 title: 067 後續：查核工具自指舊路徑、綁進上線條件、紀年與閱讀順序入檔
-status: review
+status: implement
 source: 067 review R2 ＋ captain 2026-09-29 三項決定（聊天中裁示）
 started: 2026-09-29T18:59:22Z
 completed:
@@ -10,7 +10,7 @@ score: 0.8
 worktree: .worktrees/spacedock-ensign-069-content-audit-followups
 issue:
 pr:
-mod-block: merge:pr-merge
+mod-block:
 gates:
     version: 1
     records:
@@ -64,7 +64,7 @@ gates:
                 reason: 'Captain approved in chat 2026-09-30 (「approve all」): 069 review cycle 2 PASSED, captain-approved rule-4 text, no new findings.'
               application:
                 target-stage: complete
-                state: pending
+                state: superseded
 review-round:
     id: round:069:review:1
     stage: review
