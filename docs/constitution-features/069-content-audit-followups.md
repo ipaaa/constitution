@@ -331,6 +331,7 @@ captain 2026-09-29 的三項決定，目前記在本票的 Problem 一節。impl
 
 ### Feedback Cycles
 - Cycle 1: REJECTED — review（`5b79651`）判 PASSED，列 R-1（Deferred risk：`AGENTS.md` 第 4 條「兩項都通過」在 `051`／`053` 合併後不完整）與 R-2（Polish：`content-conventions.md` 規則 2 範例加了空格）。captain 2026-09-30 於 review gate 選「照建議，文字核准」（revise）。授權：R-1 fix（以 captain 核准的文字取代第 4 條新行）；R-2 fix（範例改為「114年1月23日（2025年1月23日）」）。
+- Cycle 2: REWORK — captain 2026-11-30 於 merge 前退回（`merge guard --rework`，9/30 核可 superseded）。原因：分支停在 2026-09-30，`main` 已前進 155 個 commit，review 證據不再代表現行 `main`；7 處舊路徑在現行 `main` 仍存在，工作仍需要。授權：只把現行 `main` 合進本分支，不改交付內容，於新 HEAD 重跑全部 AC 檢查。
 
 ## Out of scope
 
