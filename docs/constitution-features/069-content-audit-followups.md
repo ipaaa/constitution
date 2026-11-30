@@ -81,6 +81,11 @@ gates:
               application:
                 target-stage: complete
                 state: superseded
+            - id: gate-attempt:069-review-3
+              briefing:
+                id: briefing:069:review:attempt-3:revision-1
+                digest: sha256:6b37356b1404be0b342d89f6de6cfe43d8f64b25c4c12a5766728a78f49b22ae
+                room-ref: '@review/review/briefing-3'
 review-round:
     id: round:069:review:1
     stage: review
