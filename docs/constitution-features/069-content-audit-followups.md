@@ -501,3 +501,22 @@ captain 2026-09-29 的三項決定，目前記在本票的 Problem 一節。impl
 ### Summary
 
 Cycle 1 的兩處修正各一行，逐字符合 captain 核准文字與指定範例，其他交付未變。前次 review 的全部結論在 `597269b` 重跑成立；與 `051`、`053` 合併後第 4 條措辭正確涵蓋四條解除條件，G-7 仍 PASS。判定 **PASSED**。
+
+## Stage Report: implement (cycle 4)
+
+- DONE: Current main merged into the 069 branch with no deliverable content changed; only the entity-file conflict resolved (union of reports, main's state fields); any deliverable conflict stopped and reported instead.
+  `git merge main`（`4069053`）→ merge commit `fd3b321`，無 rebase、無 force-push。唯一衝突是本 entity 檔三處：frontmatter `mod-block`、gate `state` 取 `main`（空、`superseded`），`status` 也改回 `main` 的 `implement`；Feedback Cycles 取聯集（Cycle 1＋已提交的 Cycle 2 原樣保留）。Stage Report 兩側皆 7 節，合併後 7 節。交付檔無衝突（`TODO.md`、`operations.md`、`design.md` 自動合併）。佐證：`git diff <舊 base 7a7c38e> d4c7d19` 與 `git diff main HEAD`（皆排除本票檔）的 `+/-` 行逐行相同。
+- DONE: All 7 old-path replacements hold on the new HEAD, and content-audit check M6 reports only src/app/about/page.tsx:38.
+  `main` 上 7 處皆仍為舊路徑；`fd3b321` 上 `content-audit.mjs:5`、`:454`、`fetch-judgment-dockets.mjs:4`、`units.mjs:4`、`content-audit.test.mjs:8`、`2026-09-29-reading-list.md:4` 皆指 `_archive/systematic-chinese-content-legal-audit.md`；`TODO.md:706` 那條「優先級」整段依設計改寫為「已綁進上線條件…見 P3-8 的解除條件二」，舊路徑消失。AC-1 第 2 步 grep 命中 0。AC-2：`reading-list` 中含 `systematic-chinese` 的行 1 行且含 `_archive/`。`check` 印 `FAIL M1=0 M2=0 M3=0 M4=1 M5=2 M6=1（3045 個文字單元，99 份文件）`，exit 1；唯一 M6 行為 `M6 src/app/about/page.tsx:38  docs/about-content.md 已封存，現址 docs/_archive/about-content.md`。漏改任一處，M6 或 grep 會多出一行。
+- DONE: Full suite on the new HEAD with actual output: node --test tests/*.test.mjs, npx tsc --noEmit, G-7 PASS, P3-8 line count, src/data/*.json sha256 unchanged.
+  `node --test tests/*.test.mjs`：`tests 163 / pass 161 / fail 1 / skipped 1`。唯一失敗 `AC-7 build 指令與寫出產線檔的程式都不得夾帶內容同步`（`tests/threshold-analysis.test.mjs`）在乾淨的 `main`（`4069053`，同目錄層級副本）也失敗：`tests 162 / pass 160 / fail 1 / skipped 1`，同一條；它偵測到 `main` 上 `scripts/content-review/render-t1.mjs`、`render-t2.mjs`（`909b234` 引入）寫產線檔，與 069 無關，見下方 Finding。069 多出的 1 條測試通過。`rm -rf .next && npx tsc --noEmit` exit 0。G-7 正本（`_archive/056…` 的 canonical 區塊抽成檔、`bash` 執行）印 `G-7 PASS [place1=1/1 place2=1 place3=1]`，exit 0。P3-8 awk 印 `2`（解除條件、解除條件二）；`AGENTS.md` 第 4 條含 `P3-8` 與 `解除條件二` 的行 1。`src/data/discussions.json` `4071978a…`、`history.json` `4d1992e3…`，合併前後 sha256 相同，與 `main` 相同；`git diff main HEAD -- 'src/data/*.json'` 空。未執行 `npm run sync-content`。
+
+### Finding V-2（非 069 交付，待 FO 處置）
+
+- **觀察**：`main` 上的 AC-7 守衛（`tests/threshold-analysis.test.mjs`）紅，因 `scripts/content-review/render-t1.mjs`、`render-t2.mjs` 被判為會寫 `discussions.json`／`history.json` 的程式。
+- **四個證據欄**：使用者與流程＝任何人在 `main` 跑全套測試；可見傷害＝全套測試 exit 1，產線檔防護訊號被淹沒；受影響邊界＝「只有 sync-content 寫產線檔」守衛；觸發證據＝乾淨 `main` 副本實跑同一條失敗。
+- **提議**：Material 但不屬 069（ownership 在 content-review／`909b234` 那條線）→ Needs decision，069 不動。
+
+### Summary
+
+把現行 `main` 合進 069 分支（`fd3b321`），只解本票檔的衝突，交付 diff 與合併前逐行相同。新 HEAD 上所有 AC 重跑成立：7 處舊路徑都已改指 `_archive/` 或依設計移除，M6 只剩 `/about:38`，G-7 PASS，P3-8 計數 2，tsc 通過，產線 JSON 未變。全套測試唯一失敗是 `main` 本身就有的 AC-7 守衛紅燈，列為 V-2 交 FO 處置。
