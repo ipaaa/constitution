@@ -9,7 +9,7 @@ score:
 worktree: .worktrees/spacedock-ensign-080-review-signoff-writeback
 issue:
 pr:
-mod-block:
+mod-block: merge:pr-merge
 id: 080
 gates:
     version: 1
