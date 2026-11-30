@@ -33,6 +33,14 @@ gates:
               application:
                 target-stage: review
                 state: consumed
+        - id: gate:080:review
+          stage: review
+          attempts:
+            - id: gate-attempt:080-review-1
+              briefing:
+                id: briefing:080:review:attempt-1:revision-1
+                digest: sha256:c5053bcdfb2b257a725c7b940d294bc360c5a6c1eaf800ff9de15333224d918e
+                room-ref: '@review/review/briefing-1'
 ---
 
 ## 要解決的問題
