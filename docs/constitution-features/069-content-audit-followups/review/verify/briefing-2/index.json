@@ -1,0 +1,15 @@
+{
+  "type": "Briefing",
+  "version": "1",
+  "id": "briefing:069:verify:attempt-2:revision-1",
+  "question": "069 verify (cycle 2) PASSED on the main-merged HEAD 8fc6be1. 核可進入 review？",
+  "artifacts": [
+    {
+      "id": "artifact:069:verify:attempt-2:revision-1:item-1",
+      "uri": "git-root://main/b2f0a8aafe15cc43f7f8d4651dde0f8ebfdb9693/docs/constitution-features/069-content-audit-followups.md",
+      "rev": "sha256:727b56d72833058cdc7ce4148914ae522d297cb45f1ba13937a9c9cd4d910db5",
+      "mediaType": "text/markdown",
+      "summary": "After merging current main (fd3b321), AC-1..AC-7 re-run independently and all hold: 7 old paths fixed, M6 only /about:38, G-7 PASS, P3-8 count 2, deliverable diff identical to pre-merge, src/data unchanged, tsc 0. Only test failure is the pre-existing main guard (fixed by 080 8d2c391). Polish note on AC-2 grep wording declined."
+    }
+  ]
+}
