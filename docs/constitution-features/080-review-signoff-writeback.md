@@ -462,3 +462,19 @@ review briefing:<32 位十六進位> v<版本號> ann:<annotation id>[,<annotati
 ### Summary
 
 本次獨立重現每條 AC：14 個新突變都讓對應測試轉紅。全套測試、tsc、build 都通過，build 前後 `src/data/*.json` 的 sha256 相同，`src/` 沒有改動，repo 內沒有分享連結。部署相關部分（AC-3、5、6、8、9、10 的實機部分，與 AC-12／P-1）仍是 captain 的 V-1 至 V-8 步驟，本次不算完成。試算表只做一次唯讀 GET：T1 的 S1 標題已修正，P-0 完成。因此 `design.md:896` 與 `operations.md:259` 需要在合併前各補一行（R-1，待 FO 授權 `fix`）。結論 PASSED，條件是 R-1 在合併前完成。R-2 是 deferred risk，建議 decline。
+
+## Stage Report: review (cycle 2)
+
+- DONE: Reproduce each AC-1 through AC-12 by its own Verified-by clause (not the implement/verify self-report) and mark each met / not met with evidence; AC-12 may be recorded as pending-P-1 if no real logged-in comment exists yet.
+  沿用上一節 review 報告的逐條結果（14 個突變全紅）。單元層級 met：AC-1、2、4、7、11，與 AC-3、5、6、8、9、10 的單元部分。實機部分 pending，即 captain 步驟 V-1 至 V-7。AC-12 為 pending-P-1。
+- DONE: Confirm AC-11 end value: src/ diff empty, sync-content.mjs only adds exports, full test suite passes, src/data/*.json sha256 unchanged across npm run build.
+  上一節已確認。R-1 修正只動兩份文件；`a5836d9` 後重跑 `node --test tests/*.test.mjs`：245 項 244 過、0 失敗、1 略過。
+- DONE: Check every 文件影響 entry against delivered behavior (and the captain-accepted F-1 line-count overrun as accepted, not a finding), then give a clear PASSED or REJECTED verdict with rationale.
+  R-1：FO 授權 `fix`。commit `a5836d9` 在 `docs/content-pipeline/design.md`（原第 896 行之後）與 `operations.md`（P-0 項下）各追加一則 2026-11-30 補述。補述寫明 S1 已是 `signoff_by（簽核老師）`，引用 2026-11-30T21:18:56Z 的唯讀 GET。diff 只有新增 3 行，原句保留。沒有改其他候選檔案。
+  R-2：FO 授權 `decline`，分類 Deferred risk。`undoReviewWriteback` 以 `setValue` 還原舊值；以 `=` 開頭的舊值會變成公式。升為 Material 的條件：任一審核欄或簽核欄出現以 `=` 開頭的值。
+  再查一次：`design.md`、`operations.md` 其他提到 `signoff_by3-ˇ` 的句子都是有日期的觀察或範例，不是「尚未」敘述。文件影響各筆都成立。
+  結論：**PASSED**，沒有剩餘條件。
+
+### Summary
+
+依 FO 授權處理兩項發現。R-1 已修正（`a5836d9`）：兩份文件各追加一則補述，寫明 P-0 已完成。R-2 依授權 decline，並記錄升級條件。修正後全套測試仍通過。最終建議 PASSED，沒有剩餘條件。部署相關 AC 仍待 captain 執行 V-1 至 V-8。
