@@ -895,6 +895,8 @@ feature `045` 的 design 查出本文沒有這張表。它只存在於 `040` 的
 
 **狀態**：repo 內已實作。**正式表尚未部署**：API 執行檔、紀錄分頁與 S1 標題修正都尚未完成。部署完成後，在本條目下追加「已完成（日期）」。
 
+> **補述（2026-11-30）**：上句的「S1 標題修正尚未完成」已不成立。2026-11-30T21:18:56Z 以 GET 唯讀讀取 T1 發布版：S1 是 `signoff_by（簽核老師）`，`buildTrack1` 0 錯誤（P-0 已完成）。API 執行檔與紀錄分頁仍尚未部署。原句保留。
+
 - 新增 `scripts/content-review/writeback.mjs`（`plan`／`apply`／`undo`）與 Apps Script 的 `approveRowsFromReview`、`undoReviewWriteback`。
 - 選單的 `reviewActiveRows_` 改為呼叫共用核心 `writeReviewRows_`。選單行為不變。
 - `render-t1.mjs`、`render-t2.mjs` 產生審閱頁時，在 `index.md` 記錄 `sheet-fingerprint`，並在「給編輯」區印版本短碼。

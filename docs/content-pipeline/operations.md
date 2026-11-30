@@ -258,6 +258,7 @@ owner 在 Spacedock Review 核可後，first officer 把核可寫進試算表該
 
 - **P-0：** `Track 1_history` 的 S1 標題必須是 `signoff_by（簽核老師）`。2026-11-25 讀到的是 `signoff_by3-ˇ（簽核老師）`。
   標題打錯時，同步整份中止，writeback 也拒絕（X8）。修正後，請工程以 `buildTrack1` 在記憶體解析 T1 發布版，必須 0 錯誤。
+  **補述（2026-11-30）：** S1 已修正。2026-11-30T21:18:56Z 以 GET 唯讀讀取 T1 發布版：S1 是 `signoff_by（簽核老師）`，`buildTrack1` 0 錯誤。P-0 已完成。原句保留。
 - 審閱頁必須由新版 `render-t1.mjs`／`render-t2.mjs` 產生。新版會在 `index.md` 寫入 `sheet-fingerprint`，並在「給編輯」區印版本短碼。
   2026-11-25 發布的 v1 審閱頁沒有 `sheet-fingerprint`。這些頁要重新產生，再以 `revise` 更新同一連結，才能寫回（X5）。不可事後補記指紋。
 
