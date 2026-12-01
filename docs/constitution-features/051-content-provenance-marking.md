@@ -1,7 +1,7 @@
 ---
 id: 051
 title: 內容來源標記與可重跑的來源掃描
-status: review
+status: implement
 source: captain 2026-09-04（把關機制體檢第三類；captain 明確核准建立常設檢查）
 started: 2026-09-30T17:18:46Z
 completed:
@@ -10,7 +10,7 @@ score:
 worktree: .worktrees/spacedock-ensign-051-content-provenance-marking
 issue:
 pr:
-mod-block: merge:pr-merge
+mod-block:
 gates:
     version: 1
     records:
@@ -64,7 +64,7 @@ gates:
                 reason: Captain approved in chat 2026-11-25 after FO summary (accepts direction; 051 record format to be coordinated with 080)
               application:
                 target-stage: complete
-                state: pending
+                state: superseded
 review-round:
     id: round:051:verify:1
     stage: verify
