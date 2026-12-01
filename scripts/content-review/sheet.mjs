@@ -3,19 +3,25 @@
 // Uses the same published CSV URLs as the site sync (TRACK_1_CSV_URL, TRACK_2_CSV_URL,
 // SITE_TLDR_CSV_URL in .env.local). Unlike the sync, it keeps every row that has content,
 // whatever its status: rows still at "Needs review" are exactly the ones teachers must see.
-// It never writes to the sheet or to src/data/.
+// It never writes to the sheet or to the site data files (whether a row is on the site: site-data.mjs).
 //
-// Rows come back in the shapes the renderers already use (history.json / discussions.json),
+// Rows come back in the shapes the renderers already use (the site's Track 1 / Track 2 records),
 // plus `status` and `sheetRow` (the row number in the sheet, header = row 1).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
+import { fingerprintPublishedRow, SHEET_KEYS } from '../content-fingerprint.mjs';
+import {
+  parseCSVRows, buildColumnMap, toRecords, publishedRowSequences, COLUMNS_BY_GROUP, TRACK_1, TRACK_2, SITE_TLDR,
+} from '../sync-content.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const CACHE_MS = 10 * 60 * 1000;
 
-function envUrl(name) {
+// The environment wins over .env.local, so tests can point at a local fixture server.
+export function envUrl(name) {
+  if (process.env[name]) return process.env[name];
   const text = readFileSync(new URL('.env.local', ROOT), 'utf8');
   for (const line of text.split('\n')) {
     const m = line.match(/^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*["']?([^"'\s]+)/);
@@ -48,7 +54,14 @@ export function parseCsv(text) {
 }
 
 // Fetch once and reuse for 10 minutes, so rendering 60 pages reads the sheet once.
-async function fetchCsv(name) {
+// Within one process every caller gets the same text: the page and its fingerprint come from one read.
+const fetched = new Map();
+function fetchCsv(name) {
+  if (!fetched.has(name)) fetched.set(name, fetchCsvUncached(name));
+  return fetched.get(name);
+}
+
+async function fetchCsvUncached(name) {
   const url = envUrl(name);
   const dir = join(tmpdir(), 'content-review-sheet');
   mkdirSync(dir, { recursive: true });
@@ -138,9 +151,77 @@ export async function loadTrack2() {
   return rows;
 }
 
-// Is the row on the site today? The site shows what src/data/*.json holds (read-only here).
-// The sheet's status column is not reliable for this: the published CSV can show 「載入中…」.
-export function onSite(file, id) {
-  const rows = JSON.parse(readFileSync(new URL(`src/data/${file}`, ROOT), 'utf8'));
-  return rows.some((r) => r.id === id);
+// Whether a row is on the site lives in site-data.mjs (read-only, no write call).
+
+// ---------------------------------------------------------------------------
+// Content fingerprints (feature 080). Same header parsing, records and Track 2 sequence as the site
+// sync (scripts/sync-content.mjs), so the value equals what validateApprovalBinding recomputes.
+// ---------------------------------------------------------------------------
+
+export const TRACKS = Object.freeze({
+  T1: Object.freeze({ env: 'TRACK_1_CSV_URL', group: TRACK_1, sheetKey: SHEET_KEYS.TRACK_1, keyField: 'id' }),
+  T2: Object.freeze({ env: 'TRACK_2_CSV_URL', group: TRACK_2, sheetKey: SHEET_KEYS.TRACK_2, keyField: 'id' }),
+  TLDR: Object.freeze({ env: 'SITE_TLDR_CSV_URL', group: SITE_TLDR, sheetKey: SHEET_KEYS.SITE_TLDR, keyField: 'order' }),
+});
+
+/**
+ * Fingerprint every keyed row of one tab's CSV.
+ * Returns { ok: true, rows: Map<key, { fingerprint, line, count, error }> } or { ok: false, errors: [message] }.
+ * `count` > 1 means the key is duplicated; `error` is set when the row cannot be fingerprinted
+ * (for example sticky = "maybe"). A header the sync cannot parse (第二節 of feature 080: `signoff_by3-ˇ`)
+ * fails the whole tab, exactly as it fails the sync.
+ */
+export function fingerprintsFromCsv(csv, trackName) {
+  const track = TRACKS[trackName];
+  if (!track) throw new TypeError(`unknown track ${trackName}`);
+  const rows = parseCSVRows(csv);
+  if (rows.length < 2) return { ok: false, errors: ['試算表沒有資料列。'] };
+  const errors = [];
+  const fieldToIndex = buildColumnMap(rows, COLUMNS_BY_GROUP[track.group], track.group, errors);
+  if (fieldToIndex === null) return { ok: false, errors: errors.map((e) => e.message) };
+  const records = toRecords(rows, fieldToIndex);
+  const sequences = track.sheetKey === SHEET_KEYS.TRACK_2 ? publishedRowSequences(records, track.sheetKey) : null;
+  const out = new Map();
+  records.forEach((record, index) => {
+    const key = (record[track.keyField] || '').trim();
+    if (key === '') return;
+    const entry = out.get(key) ?? { fingerprint: '', line: record.line, count: 0, error: '' };
+    entry.count++;
+    try {
+      entry.fingerprint = fingerprintPublishedRow(track.sheetKey, record, sequences ? sequences[index] : undefined);
+    } catch (error) {
+      entry.error = error.message;
+    }
+    out.set(key, entry);
+  });
+  return { ok: true, rows: out };
+}
+
+export async function loadFingerprints(trackName) {
+  return fingerprintsFromCsv(await fetchCsv(TRACKS[trackName].env), trackName);
+}
+
+/**
+ * The fingerprint entries of one review page: [[null, fp]] for a T1/T2 row, [[order, fp], …] for tldr
+ * (every site_tldr row). Returns { entries, failure }; entries is null when any row is missing,
+ * duplicated or cannot be fingerprinted, and `failure` says why. Pure: works on a fingerprintsFromCsv result.
+ */
+export function fingerprintEntries(result, trackName, id) {
+  if (!result.ok) return { entries: null, failure: `標題解析失敗：${String(result.errors[0] ?? '').slice(0, 80)}` };
+  const all = trackName === 'TLDR';
+  const keys = all ? [...result.rows.keys()] : [id];
+  if (keys.length === 0) return { entries: null, failure: '分頁沒有任何列' };
+  const entries = [];
+  for (const key of keys) {
+    const row = result.rows.get(key);
+    if (!row) return { entries: null, failure: `試算表找不到列 ${key}` };
+    if (row.count > 1) return { entries: null, failure: `列 ${key} 在試算表出現 ${row.count} 次` };
+    if (row.error) return { entries: null, failure: `列 ${key} 無法計算指紋：${row.error}` };
+    entries.push([all ? key : null, row.fingerprint]);
+  }
+  return { entries, failure: '' };
+}
+
+export async function pageFingerprint(trackName, id) {
+  return fingerprintEntries(await loadFingerprints(trackName), trackName, id);
 }

@@ -1004,6 +1004,9 @@ function resolveEntry(argv1, filename, realpath = fs.realpathSync) {
 export {
   buildTrack1, buildTrack2, buildSiteTldr, validateApprovalBinding, writeOutputsAtomically,
   findPendingCells, fetchSettledCSV, resolveEntry,
+  // 只供 scripts/content-review/ 重算指紋（feature 080）：與同步用同一套標題解析與序號。
+  parseCSVRows, buildColumnMap, toRecords, publishedRowSequences, COLUMNS_BY_GROUP,
+  TRACK_1, TRACK_2, SITE_TLDR,
 };
 
 const entry = resolveEntry(process.argv[1], __filename);

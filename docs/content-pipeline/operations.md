@@ -1,7 +1,7 @@
 # 內容產線操作手冊
 
 **狀態**：evergreen
-**最後查核**：2026-11-17（feature 076 implement：新增〈權限與審核責任表〉與〈老師簽核欄部署〉）
+**最後查核**：2026-11-25（feature 080 implement：新增〈Review 核可寫回〉；〈核可與拒絕〉〈錯誤與復原〉〈驗證〉追加補述）
 **適用範圍**：repo 內已實作的版本綁定流程。正式 SSOT 尚未部署。
 
 > ⚠️ **2026-09-29 補述：上一行「正式 SSOT 尚未部署」已不成立。**
@@ -110,6 +110,17 @@
 - `拒絕選取列` 不碰三個簽核欄。
 - 同步把每一個 `Approved` 的 T1 列分成有效、失效、未簽三類，印在同步輸出的最後。**第一期只記錄，不擋發布。**
   規格見 [`../constitution-features/teacher-review-role-and-signoff.md`](../constitution-features/teacher-review-role-and-signoff.md) 第 3.3–3.6 節。
+
+**補述（2026-11-25，feature 080）：核可改由 Spacedock Review 決定，first officer 寫回試算表。**
+本段描述 repo 內的程式。正式表要等〈Review 核可寫回〉的一次性設定完成才能用。
+
+- owner 在 Review 按 Approve。first officer 執行 `writeback plan`，列出這批要寫入的列。
+- owner 在 Review 頁面確認簽核者都顯示「Signed-in person」，再回覆「同意寫入 <計畫編號>」。
+- first officer 執行 `writeback apply`。程式經 Apps Script 寫入，與選單共用同一段寫入、檢查與復原程式。
+- 寫入的欄與選單相同：六個審核欄；T1 另寫三個簽核欄。`approved_by` 仍是 owner 的 Google 帳號。
+- `signoff_ref` 改寫 Review 證據字串，例如 `review briefing:<32 位十六進位> v2 ann:<annotation id>`。它不是連結。
+- 選單三個項目（`核可選取列`、`核可選取列（附老師簽核）`、`拒絕選取列`）目前保留。拿掉的時機與步驟見〈Review 核可寫回〉第 5 段（captain 2026-11-25 的 D-2 決定）。
+- 規格見 [`../constitution-features/080-review-signoff-writeback.md`](../constitution-features/080-review-signoff-writeback.md) 第三節。
 
 ## 權限與審核責任表
 
@@ -237,6 +248,88 @@ captain 2026-11-17 採用 feature 076 與 079 的 11 項預設決定，見 `076`
 **回退**：三欄留白時，刪欄不影響同步。依序刪三欄、刪第 5 步的範圍、把標題列範圍改回原狀、貼回舊版 `.gs`。
 已寫入的簽核欄不參與指紋，刪欄不會讓任何核可失效。
 
+## Review 核可寫回（feature 080）
+
+owner 在 Spacedock Review 核可後，first officer 把核可寫進試算表該列。owner 不必開試算表。
+規格、拒絕代碼 X1–X13 與驗收條件見 [`../constitution-features/080-review-signoff-writeback.md`](../constitution-features/080-review-signoff-writeback.md)。
+**寫入試算表不等於上線。** 上線仍要有人明確要求同步，跑完開 PR（〈同步〉）。
+
+### 1. 前提
+
+- **P-0：** `Track 1_history` 的 S1 標題必須是 `signoff_by（簽核老師）`。2026-11-25 讀到的是 `signoff_by3-ˇ（簽核老師）`。
+  標題打錯時，同步整份中止，writeback 也拒絕（X8）。修正後，請工程以 `buildTrack1` 在記憶體解析 T1 發布版，必須 0 錯誤。
+  **補述（2026-11-30）：** S1 已修正。2026-11-30T21:18:56Z 以 GET 唯讀讀取 T1 發布版：S1 是 `signoff_by（簽核老師）`，`buildTrack1` 0 錯誤。P-0 已完成。原句保留。
+- 審閱頁必須由新版 `render-t1.mjs`／`render-t2.mjs` 產生。新版會在 `index.md` 寫入 `sheet-fingerprint`，並在「給編輯」區印版本短碼。
+  2026-11-25 發布的 v1 審閱頁沒有 `sheet-fingerprint`。這些頁要重新產生，再以 `revise` 更新同一連結，才能寫回（X5）。不可事後補記指紋。
+
+### 2. 一次性設定（captain 執行；先在隔離表做一次）
+
+1. 在試算表新增分頁 `審核寫回紀錄`。第一列逐字輸入 14 個標題，一格一個：
+   `batch_id`、`written_at`、`sheet`、`row_key`、`sheet_row`、`fingerprint`、`briefing`、`version`、`rev`、`decision_at`、`field`、`old_value`、`new_value`、`undone_at`。
+2. 保護整個 `審核寫回紀錄` 分頁，只有擁有者可改。不要把這個分頁發布到網路。
+3. 把新版 `scripts/apps-script/approval-workflow.gs` 整份貼進 Apps Script 專案並儲存。
+4. 在 Apps Script 專案設定，把專案改連到一個標準 GCP 專案。在該 GCP 專案啟用 Apps Script API，並建立「電腦版應用程式」OAuth 用戶端。
+5. 在 Apps Script 選「部署 → 新增部署作業 → API 執行檔」，存取權選「只有我自己」。
+6. 在本機 `.env.local` 加一行 `REVIEW_WRITEBACK_SCRIPT_ID=<指令碼 ID>`。指令碼 ID 不寫進 repo。
+7. 在本機以 owner 帳號執行 `gws auth login`，授權 Apps Script API。
+8. 在 `docs/content-review/signers.local.json`（不進 git）寫 Review 顯示名稱對老師代稱的對照，例如 `{"老師A": "老師甲"}`。
+   代稱必須在指令碼屬性 `TEACHER_SIGNOFF_LABELS` 內。試算表的發布版是公開的，所以 `signoff_by` 只寫代稱，不寫真名。
+
+**我不確定的事：** `appsscript.json` 目前只要求 `spreadsheets.currentonly`。經 API 執行時這個範圍夠不夠用，要在隔離表驗證。
+不夠時，把範圍改為 `https://www.googleapis.com/auth/spreadsheets`，重新部署，並在本票記下結果。
+經 API 執行時若取不到所屬試算表，在指令碼屬性加 `SSOT_SPREADSHEET_ID`。
+
+### 3. 每一批的步驟
+
+```bash
+node scripts/content-review/writeback.mjs plan --approved          # 或列出 row id：plan h5 h6 d3
+node scripts/content-review/writeback.mjs apply <計畫編號> --consent "<owner 的回覆原文>"
+```
+
+1. owner 在 Review 按 Approve。first officer 把決定記進該篇 `index.md`（`owner-decision: approve`）。
+2. first officer 執行 `plan`。這一步只讀。輸出列出可寫入的篇、各節簽核者，與不寫入的篇及原因。計畫存在 `docs/content-review/writeback-plan.local.json`（不進 git）。
+3. owner 在 Review 頁面看全部留言，確認清單上的簽核者都顯示「Signed-in person」。程式分不出留言者有沒有登入，這一步只能由 owner 確認。
+4. owner 回覆「同意寫入 <計畫編號>」。要排除某幾篇，回覆「同意寫入 <計畫編號>，排除 h3、h5」。
+5. first officer 執行 `apply`，`--consent` 帶 owner 的回覆原文。程式重做全部檢查。任一篇的結果與計畫不同，該篇不寫入。
+6. 寫入成功的篇，程式在其 `index.md` 的 `## Review record` 追加一行，並在 `審核寫回紀錄` 每一格留一筆舊值與新值。
+7. first officer 回報寫入幾篇、拒絕幾篇與原因、每篇的批次編號。
+
+先只讀不寫時，執行 `apply <計畫編號> --dry-run`。Apps Script 持鎖做完全部檢查，回傳將寫入的值，不寫任何格。
+
+### 4. 寫錯時怎麼回復
+
+1. 執行 `node scripts/content-review/writeback.mjs undo <批次編號>`。只有 owner 要求時才執行。
+   程式只還原「目前值仍等於當時寫入值」的格。寫入後被別人改過的格不動，列入回報。
+2. 要查舊值，看試算表的版本記錄（檔案 → 版本記錄）。**不要整份還原舊版本**：那會連同其他人之後的內容修改一起退掉。
+3. 不可手改 `status` 或 `current_fingerprint`。
+
+### 5. 選單的去留（captain 2026-11-25 的 D-2 決定）
+
+第一批 Review 寫入成功、且演練過一次 `undo` 之後，才拿掉選單的三個項目。拿掉之前，舊路照常可用。
+
+1. 在 `approval-workflow.gs` 的 `onOpen` 刪掉三行：`核可選取列`、`核可選取列（附老師簽核）`、`拒絕選取列`，以及它們上方的 `addSeparator()`。函式本身保留。
+2. 開一張 feature 票做這個改動，更新 `tests/teacher-signoff.test.mjs` 與 `tests/review-writeback.test.mjs` 的選單斷言。
+3. 合併後把新版 `.gs` 貼進 Apps Script 專案，重新載入試算表，確認 `Review` 選單只剩 `安裝／更新公式`。
+4. 要恢復時，把三行加回即可。擁有者也可以在 Apps Script 編輯器手動執行這三個函式，作為備援。
+
+### 6. 隔離表驗證（captain 執行；不碰正式 SSOT）
+
+方法比照 feature 044。測試表是正式表結構的複本，套用本節第 2 段的設定。
+紀錄寫測試表 ID 的 sha256 前 12 字元、UTC 時間、角色、Apps Script execution ID。不寫 email 與網址。
+
+| 步驟 | 做法 | 預期 | 對應 080 的 AC |
+|---|---|---|---|
+| V-1 | 在測試表選一列 T1、一列 T2，以 `apply` 寫入 | `status` 讀回 `Approved`；以 `buildTrack1`／`buildTrack2` 在記憶體解析測試表發布版 0 錯誤，076 摘要把 T1 列列為「有效」 | AC-5 |
+| V-2 | 回覆不含計畫編號、回覆別的計畫編號、計畫後改內容，各執行一次 `apply` | 三次都不呼叫 Apps Script，紀錄分頁沒有新列 | AC-3 |
+| V-3 | 以 `signoff_ref` 含 `https://` 的請求直接呼叫 `approveRowsFromReview` | 回 `X10`，沒有寫入任何格 | AC-7 |
+| V-4 | 在 `apply` 寫入期間改該列 `content`；另一次暫時破壞 `status` 公式 | 兩次都回 `X11`；全部審核欄與簽核欄的值與寫入前相同 | AC-6 |
+| V-5 | 寫入一次，手改其中一格，再 `undo` | 未改的格回到舊值；手改的格保持現值並列入回報；`status` 回到寫入前 | AC-8 |
+| V-6 | 依〈老師簽核欄部署〉的行為測試，逐格比對 `核可選取列` 與 `核可選取列（附老師簽核）` | 結果與重構前相同 | AC-10 |
+| V-7 | captain 同意後，在正式表執行一次 `apply --dry-run` | 版本記錄沒有新版本；回傳將寫入的值 | AC-9 |
+| V-8 | 第一則真實留言出現後，唯讀執行一次 `subspace-relay-client feedback <連結> --json` | 在 080 票記下欄位結構（不記名字與連結），寫明能否分辨已登入 | AC-12（P-1） |
+
+V-7 是讀取，但仍要 captain 先同意。V-8 之前，第二期（按 Approve 就自動寫入）不得開啟。
+
 ## Track 2 加 `case_ref`／`stance` 兩欄（feature 064 階段二）
 
 前置：`064` 階段一的 PR 已合併。順序反過來，同步會中止。
@@ -318,6 +411,29 @@ Node 會重算指紋，並比對 `review_fingerprint`、`approved_fingerprint` �
 
 同步失敗時先修正 SSOT。不要手改輸出 JSON 繞過檢查。
 
+**補述（2026-11-25，feature 080）：上面「`T1 的簽核欄不齊…`（同步）…或標題打錯。…這一行不讓同步中止」只對了一半。**
+原判斷：標題打錯時，同步印這一行並照常寫出。
+新事實：標題打錯時，同步在更早的標題解析就中止，印 `第 N 欄的標題「…」對不到任何預期欄位。檢查是否打錯字。`，走不到這一行。
+2026-11-25 以 `buildTrack1` 在記憶體解析 T1 發布版實測：S1 是 `signoff_by3-ˇ（簽核老師）`，回傳 `null`，錯誤 1 筆。
+「這一行不讓同步中止」只在「三欄的標題都正確、但只建了一部分」時成立。原句保留。
+
+**補述（2026-11-25，feature 080）：`writeback` 的拒絕代碼。** 任一條成立，該篇不寫入，其他篇照常處理。
+
+- `X1`：沒有 owner 決定、決定不是 approve、`binding: no`，或決定的 briefing 不是目前版本。等 owner 決定，或重新發布。
+- `X2`：本機審閱頁或 `result.artifact.rev` 不等於 `review-rev`。審閱頁在發布後被改過。重新產生並 `revise`。
+- `X3`：某一節沒有採計的 `approved`。請老師選取該節標題留言 `approved`。「無法定位」的留言交 owner 判斷。
+- `X4`：owner 沒有確認簽核者已登入。owner 確認後再回覆同意。
+- `X5`：`index.md` 沒有 `sheet-fingerprint`，或與審閱頁的版本短碼不符。重新產生審閱頁並 `revise`。不要手填。
+- `X6`：試算表內容在審閱頁產生後被改過。重新產生審閱頁，請老師看新版。
+- `X7`：發布版連續 8 次未算完。等 5 分鐘後重跑 `plan`。
+- `X8`：標題解析失敗。修正標題（例如 S1 的 `signoff_by3-ˇ`）。
+- `X9`：試算表找不到該 `id`（`site_tldr` 為 `order`），或出現兩次。
+- `X10`：`signoff_ref` 格式不符或含連結；或簽核者沒有老師代稱。更新 `signers.local.json` 或 `TEACHER_SIGNOFF_LABELS`。
+- `X11`：Apps Script 寫入當下指紋不符、寫入期間內容變動，或 `status` 沒有變成 `Approved`。已寫的格全部還原。重新 `plan`。
+- `X12`：取不到文件鎖、OAuth 失效、API 錯誤、紀錄分頁缺漏或批次編號重複。不自動重試，先排除原因。
+- `X13`：owner 的同意沒有點名這個計畫編號、計畫檔被改過，或重做檢查的結果與計畫不同。重新 `plan`，再請 owner 同意。
+- `U1`／`U2`（`undo`）：紀錄分頁沒有這個批次，或該批次已退回過。
+
 **補述（2026-09-29，feature 070 design）**：上面的清單少一種錯誤。它不是內容錯誤。
 
 〈同步〉的「已知暫時性失敗」已記下同一種失敗。本補述補上 `#NAME?` 與分辨方法。
@@ -381,3 +497,6 @@ npm run build
 - **070 已合併**：經符號連結路徑執行會正常同步；無法判斷時印 `⛔ 入口判斷失敗` 並 exit 1。
   上一句「尚未實作」與第一項「現況」已不成立。原句保留。
   確認輸出含 `🚀 Starting Content Sync...` 的做法仍然適用。
+
+**補述（2026-11-25，feature 080）**：本機驗證另加 `node --test tests/review-writeback.test.mjs`。
+該檔的 Review 留言、決定與連結都是合成資料，只證明程式行為，不是 probe 證據。真實欄位結構由〈Review 核可寫回〉的 V-8 查證。

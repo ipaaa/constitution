@@ -473,6 +473,11 @@
     部署只讀已存檔的資料，不再抓試算表。
 ```
 
+> **補述（2026-11-25，feature 080）**：第②步的核可來源改為 Spacedock Review。
+> owner 在 Review 按 Approve，並點名同意 first officer 的寫回計畫後，first officer 經 Apps Script 寫入核可欄。
+> 寫入與檢查沿用試算表選單的同一段程式。第③步以後不變。
+> 步驟見 [`operations.md`](operations.md)〈Review 核可寫回〉。原文保留。
+
 **預覽用 PR 的預覽網址，不另外架 staging 環境。**
 
 理由：staging 的用途是給不會用 GitHub 的人一個固定網址。現在的編輯台決策者可以直接用 GitHub。
@@ -885,3 +890,15 @@ feature `045` 的 design 查出本文沒有這張表。它只存在於 `040` 的
 **部署**：程式先合併，試算表再建欄。步驟見 `docs/content-pipeline/operations.md`〈老師簽核欄部署〉。
 
 **施工單**：feature `076`。
+
+### 2026-11-25 — 核可來源改為 Spacedock Review（feature 080）
+
+**狀態**：repo 內已實作。**正式表尚未部署**：API 執行檔、紀錄分頁與 S1 標題修正都尚未完成。部署完成後，在本條目下追加「已完成（日期）」。
+
+> **補述（2026-11-30）**：上句的「S1 標題修正尚未完成」已不成立。2026-11-30T21:18:56Z 以 GET 唯讀讀取 T1 發布版：S1 是 `signoff_by（簽核老師）`，`buildTrack1` 0 錯誤（P-0 已完成）。API 執行檔與紀錄分頁仍尚未部署。原句保留。
+
+- 新增 `scripts/content-review/writeback.mjs`（`plan`／`apply`／`undo`）與 Apps Script 的 `approveRowsFromReview`、`undoReviewWriteback`。
+- 選單的 `reviewActiveRows_` 改為呼叫共用核心 `writeReviewRows_`。選單行為不變。
+- `render-t1.mjs`、`render-t2.mjs` 產生審閱頁時，在 `index.md` 記錄 `sheet-fingerprint`，並在「給編輯」區印版本短碼。
+- 指紋、`status` 公式、同步的判定都不變。`sync-content.mjs` 只新增匯出。
+- 規格見 [`../constitution-features/080-review-signoff-writeback.md`](../constitution-features/080-review-signoff-writeback.md)。

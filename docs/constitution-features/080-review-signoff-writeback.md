@@ -481,3 +481,43 @@ review briefing:<32 位十六進位> v<版本號> ann:<annotation id>[,<annotati
 ### Summary
 
 建議 **PASSED**。單元層級的 AC 都重跑通過，8 個突變全部讓測試失敗。寫入欄與同步的核可判定對得上，兩端都擋連結，render 輸出與 main 相比只多出指紋與版本短碼，repo 內沒有分享連結。發布版 CSV 只讀過一次，沒有寫正式試算表，沒有動任何 Review 連結，也沒有跑內容同步。需要 captain 處理兩件事：接受 F-1 的行數超出；修正 T1 S1 標題（P-0，今天仍未修正）。完成後才能執行 V-1 至 V-8。
+
+## Stage Report: review
+
+- DONE: Reproduce each AC-1 through AC-12 by its own Verified-by clause (not the implement/verify self-report) and mark each met / not met with evidence; AC-12 may be recorded as pending-P-1 if no real logged-in comment exists yet.
+  在 `83ca4bd` 的暫存複本做 14 個新突變，每個都讓測試轉紅（不動候選分支）。AC-1 met：拿掉 approve 判斷 → revise、hold 兩案紅；拿掉 `binding: no` 判斷 → 1 案紅。
+  AC-2 met：`approved!` 也採計 → 1 案紅；不分 `kind`（suggestion 也採計）→ 1 案紅。AC-3 單元 met：拿掉 apply 重做比對 → 「計畫後多一則留言」紅；隔離表演練 pending（V-2）。
+  AC-4 met：拿掉 Node 指紋比對 → 28 案紅（T1 十欄、T2 各欄、前插一列、tldr）。AC-5 單元 met：Apps Script 把 `approved_fingerprint` 寫成別的指紋 → 6 案紅，含 `buildTrack1`／076 摘要案；隔離表 pending（V-1）。
+  AC-6 單元 met：拿掉快照還原 → 2 案紅；拿掉 `status` 讀回檢查 → 1 案紅；隔離表 pending（V-4）。AC-7 met：Node 的 `isReviewSignoffRef` 一律通過 → 7 案紅；`git grep -n "review.spacedock.md/r/"` 只命中本票 AC-7 指令原文；`links.local.json` 的 122 個連結與分享碼對 diff 與全部受版控檔案命中 0（只輸出計數）；隔離表 pending（V-3）。
+  AC-8 單元 met：`undo` 拿掉「先比較再還原」→ 1 案紅；隔離表 pending（V-5）。AC-9 單元 met：忽略 `dryRun` → 1 案紅；正式表乾跑 pending（V-7，需 captain 同意）。
+  AC-10 單元 met：`tests/teacher-signoff.test.mjs` 未改動；選單拿掉短碼檢查 → 3 案紅；共用核心拿掉寫入後重讀 → 選單與寫回各有案紅；隔離表 pending（V-6）。AC-11 met（見下項）。AC-12 pending-P-1：本次沒有讀取任何 Review 連結。
+- DONE: Confirm AC-11 end value: src/ diff empty, sync-content.mjs only adds exports, full test suite passes, src/data/*.json sha256 unchanged across npm run build.
+  `git diff --stat main...HEAD -- src/` 空白；`sync-content.mjs` diff 只在 `export {}` 加 3 行；`node --test tests/*.test.mjs` 245 項 244 過 0 失敗 1 略過；`tsc --noEmit` 結束碼 0；`npm run build` 結束碼 0；前後 `history.json` `4d1992e3…`、`discussions.json` `4071978a…` 相同。
+- DONE: Check every 文件影響 entry against delivered behavior (and the captain-accepted F-1 line-count overrun as accepted, not a finding), then give a clear PASSED or REJECTED verdict with rationale.
+  實作後更新七筆都已交付：README（approved 補述、schema `sheet-fingerprint`、三子指令、點名規則）、operations（核可補述、〈Review 核可寫回〉設定／紀錄分頁／undo／V-1–V-8、X1–X13 與標題打錯更正補述）、gatekeeping 一列、design 第五節補述與修訂紀錄、AGENTS 第 1 條、`.gitignore`、INDEX 僅更新查核日（沒有新增文件）。不更新各筆（076／050／044 封存、079、062、`src/`）diff 皆空。F-1 視為 captain 已接受。
+  repo 外步驟重判（P-0）：2026-11-30T21:18:56Z 以 GET 讀 T1 發布版（唯讀，未寫試算表）：S／T／U 欄為 `signoff_by（簽核老師）`、`signoff_ref（留言連結）`、`signoff_fingerprint（簽核版本）`；`buildTrack1` 0 錯誤，`fingerprintsFromCsv` 解析 42 列。P-0 已完成，與 captain 2026-11-30 告知相符。
+  R-1（發現）：兩句文件仍描述 S1「尚未」修正。`docs/content-pipeline/design.md:896`「API 執行檔、紀錄分頁與 S1 標題修正都尚未完成」；`docs/content-pipeline/operations.md:259` P-0 只寫 2026-11-25 讀到打錯的值。依 review 階段定義，已到期的文件更新要在本票 PR 合併前完成。四項證據：使用者為部署 V-1–V-8 的 captain；損害是文件說 P-0 未完成，與事實不符；涉及 review 階段的文件影響規則；觸發證據為上述唯讀讀取。建議分類 Material（本票可負責）、處置 `fix`：兩處各追加一行 2026-11-30 補述，原句保留。待 FO 授權，未改候選檔案。
+  R-2（發現）：`undoReviewWriteback` 以 `setValue(old_value)` 還原。舊值是以 `=` 開頭的文字時，還原後會變成公式（紀錄分頁已用 `@` 格式防這件事，還原的格沒有）。審核欄的舊值實務上是 email、ISO 時間、指紋、`Approved`／空白、拒絕理由。分類 Deferred risk；升為 Material 的條件：任何審核欄或簽核欄出現以 `=` 開頭的值。建議 `decline`。
+  驗收結論：**PASSED**（條件：R-1 的兩行補述在 PR 合併前完成）。
+
+### Summary
+
+本次獨立重現每條 AC：14 個新突變都讓對應測試轉紅。全套測試、tsc、build 都通過，build 前後 `src/data/*.json` 的 sha256 相同，`src/` 沒有改動，repo 內沒有分享連結。部署相關部分（AC-3、5、6、8、9、10 的實機部分，與 AC-12／P-1）仍是 captain 的 V-1 至 V-8 步驟，本次不算完成。試算表只做一次唯讀 GET：T1 的 S1 標題已修正，P-0 完成。因此 `design.md:896` 與 `operations.md:259` 需要在合併前各補一行（R-1，待 FO 授權 `fix`）。結論 PASSED，條件是 R-1 在合併前完成。R-2 是 deferred risk，建議 decline。
+
+## Stage Report: review (cycle 2)
+
+- DONE: Reproduce each AC-1 through AC-12 by its own Verified-by clause (not the implement/verify self-report) and mark each met / not met with evidence; AC-12 may be recorded as pending-P-1 if no real logged-in comment exists yet.
+  沿用上一節 review 報告的逐條結果（14 個突變全紅）。單元層級 met：AC-1、2、4、7、11，與 AC-3、5、6、8、9、10 的單元部分。實機部分 pending，即 captain 步驟 V-1 至 V-7。AC-12 為 pending-P-1。
+- DONE: Confirm AC-11 end value: src/ diff empty, sync-content.mjs only adds exports, full test suite passes, src/data/*.json sha256 unchanged across npm run build.
+  上一節已確認。R-1 修正只動兩份文件；`a5836d9` 後重跑 `node --test tests/*.test.mjs`：245 項 244 過、0 失敗、1 略過。
+- DONE: Check every 文件影響 entry against delivered behavior (and the captain-accepted F-1 line-count overrun as accepted, not a finding), then give a clear PASSED or REJECTED verdict with rationale.
+  R-1：FO 授權 `fix`。commit `a5836d9` 在 `docs/content-pipeline/design.md`（原第 896 行之後）與 `operations.md`（P-0 項下）各追加一則 2026-11-30 補述。補述寫明 S1 已是 `signoff_by（簽核老師）`，引用 2026-11-30T21:18:56Z 的唯讀 GET。diff 只有新增 3 行，原句保留。沒有改其他候選檔案。
+  R-2：FO 授權 `decline`，分類 Deferred risk。`undoReviewWriteback` 以 `setValue` 還原舊值；以 `=` 開頭的舊值會變成公式。升為 Material 的條件：任一審核欄或簽核欄出現以 `=` 開頭的值。
+  再查一次：`design.md`、`operations.md` 其他提到 `signoff_by3-ˇ` 的句子都是有日期的觀察或範例，不是「尚未」敘述。文件影響各筆都成立。
+  結論：**PASSED**，沒有剩餘條件。
+
+### Summary
+
+依 FO 授權處理兩項發現。R-1 已修正（`a5836d9`）：兩份文件各追加一則補述，寫明 P-0 已完成。R-2 依授權 decline，並記錄升級條件。修正後全套測試仍通過。最終建議 PASSED，沒有剩餘條件。部署相關 AC 仍待 captain 執行 V-1 至 V-8。
+
+- 合併 main（`dfc7d06`）進候選 `75714c3`：只有本票檔衝突。保留 main 的 frontmatter 與全部章節，並保留兩邊的 Stage Report。排除 `docs/constitution-features/` 後，`git diff main` 與合併前 `git diff b80289c 75714c3` 逐行相同（2596 行）。合併後 `node --test tests/*.test.mjs`：245 項 244 過、0 失敗、1 略過；`tsc --noEmit` 結束碼 0。

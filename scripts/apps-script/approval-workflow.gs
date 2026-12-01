@@ -1,4 +1,4 @@
-/** fingerprint-v1 與審核選單。只部署到隔離測試表，probe 通過前不得套用正式 SSOT。 */
+/** fingerprint-v1、審核選單與 Review 核可寫回（feature 080）。部署順序見 docs/content-pipeline/operations.md。 */
 
 const APPROVAL_VERSION = 'approval-content-v1';
 const APPROVAL_FIELDS = {
@@ -27,6 +27,20 @@ const SIGNOFF_SHEETS = ['Track 1_history'];
 const SIGNOFF_SHORT_CODE_LENGTH = 8;
 /** 指令碼屬性：老師代稱清單，以換行、逗號或頓號分隔。由 captain 設定，不寫進 repo。 */
 const TEACHER_LABELS_PROPERTY = 'TEACHER_SIGNOFF_LABELS';
+/**
+ * Review 核可寫回（feature 080）。first officer 經 Apps Script API（scripts.run）以 owner 帳號呼叫
+ * approveRowsFromReview／undoReviewWriteback。寫入、檢查、復原與選單共用 writeReviewRows_。
+ */
+const REVIEW_WRITEBACK_SHEETS = ['Track 1_history', 'Track 2_discussion', 'site_tldr'];
+const WRITEBACK_LOG_SHEET = '審核寫回紀錄';
+const WRITEBACK_LOG_FIELDS = [
+  'batch_id', 'written_at', 'sheet', 'row_key', 'sheet_row', 'fingerprint', 'briefing', 'version', 'rev',
+  'decision_at', 'field', 'old_value', 'new_value', 'undone_at',
+];
+/** signoff_ref 的證據格式（feature 080 第 3.3 節）。只有識別碼，不是分享連結。與 writeback.mjs 相同。 */
+const REVIEW_SIGNOFF_REF_PATTERN = /^review briefing:[0-9a-f]{32} v[1-9][0-9]* ann:[A-Za-z0-9:_-]+(,[A-Za-z0-9:_-]+)*$/;
+/** 選用的指令碼屬性：API 執行時取不到所屬試算表才用。 */
+const WRITEBACK_SPREADSHEET_PROPERTY = 'SSOT_SPREADSHEET_ID';
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Review')
@@ -241,8 +255,7 @@ function approveActiveRowsWithSignoff() {
   const sheet = SpreadsheetApp.getActiveSheet();
   if (SIGNOFF_SHEETS.indexOf(sheet.getName()) < 0) throw new Error('這個分頁不支援老師簽核。適用分頁：' + SIGNOFF_SHEETS.join('、') + '。');
   requireSignoffColumns_(resolveApprovalHeaders_(sheet));
-  const labels = normalizeApprovalText_(PropertiesService.getScriptProperties().getProperty(TEACHER_LABELS_PROPERTY))
-    .split(/[\n,，、]/).map(normalizeApprovalText_).filter(function(label) { return label !== ''; });
+  const labels = teacherLabels_();
   if (labels.length === 0) throw new Error('指令碼屬性 ' + TEACHER_LABELS_PROPERTY + ' 尚未設定老師代稱。');
   const ui = SpreadsheetApp.getUi();
   const label = promptSignoff_(ui, '輸入老師代稱：');
@@ -254,6 +267,11 @@ function approveActiveRowsWithSignoff() {
   const list = promptSignoff_(ui, '貼上「id 短碼」清單，一列一行或以分號隔開，例如 h5 1a2b3c4d; h6 5e6f7a8b：');
   if (list == null) return;
   reviewActiveRows_('Approved', '', { label: label, ref: ref, codes: parseSignoffCodes_(list) });
+}
+
+function teacherLabels_() {
+  return normalizeApprovalText_(PropertiesService.getScriptProperties().getProperty(TEACHER_LABELS_PROPERTY))
+    .split(/[\n,，、]/).map(normalizeApprovalText_).filter(function(label) { return label !== ''; });
 }
 
 /** 回傳輸入文字；按取消時回傳 null。 */
@@ -303,75 +321,349 @@ function rejectActiveRows(reason) {
   reviewActiveRows_('Rejected', normalized);
 }
 
-/**
- * signoff 只有「核可選取列（附老師簽核）」會傳入。適用分頁上，不附老師的核可會清空三個簽核欄；
- * 拒絕不碰簽核欄。快照與復原範圍是 WRITABLE_REVIEW_FIELDS 加上存在的簽核欄。
- */
-function reviewActiveRows_(decision, reason, signoff) {
+/** 帶代碼的錯誤。選單只顯示訊息；Review 寫回把代碼（feature 080 第 3.6 節 X1–X13）回傳給 first officer。 */
+function reviewError_(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+function withDocumentLock_(fn) {
   const lock = LockService.getDocumentLock();
   lock.waitLock(30000);
-  let sheet;
-  let columns;
-  let snapshots;
-  let restoreFields = WRITABLE_REVIEW_FIELDS;
   try {
-    sheet = SpreadsheetApp.getActiveSheet();
-    columns = resolveApprovalHeaders_(sheet);
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * 選單路徑：取得選取列號後交給共用核心。行為與 feature 076 相同。
+ * signoff 只有「核可選取列（附老師簽核）」會傳入。
+ */
+function reviewActiveRows_(decision, reason, signoff) {
+  withDocumentLock_(function() {
+    const sheet = SpreadsheetApp.getActiveSheet();
+    const columns = resolveApprovalHeaders_(sheet);
     if (signoff) requireSignoffColumns_(columns);
-    const signoffFields = SIGNOFF_SHEETS.indexOf(sheet.getName()) >= 0
-      ? SIGNOFF_FIELDS.filter(function(field) { return columns[field] != null; }) : [];
-    restoreFields = WRITABLE_REVIEW_FIELDS.concat(signoffFields);
     const range = sheet.getActiveRange();
     const rows = Array.from({ length: range.getNumRows() }, function(_, index) { return range.getRow() + index; });
     if (rows.some(function(row) { return row < 2; })) throw new Error('不可核可標題列。');
-    const actor = normalizeApprovalText_(Session.getActiveUser().getEmail());
-    if (actor === '') throw new Error('無法取得核可者身分。請確認 Apps Script 授權設定。');
-    snapshots = rows.map(function(row) {
-      const values = sheet.getRange(row, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
-      const fingerprint = normalizeApprovalText_(values[columns.current_fingerprint - 1]);
-      if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error('第 ' + row + ' 列沒有可核可的 current_fingerprint。');
-      if (fingerprintForSheetRow_(sheet, columns, row) !== fingerprint) throw new Error('第 ' + row + ' 列的指紋公式與發布內容不符。');
-      const old = restoreFields.map(function(field) { return sheet.getRange(row, columns[field]).getValue(); });
-      return { row: row, id: normalizeApprovalText_(values[columns.id - 1]), fingerprint: fingerprint, old: old };
+    writeReviewRows_(sheet, columns, rows, decision, reason, {
+      signoff: signoff ? { by: signoff.label, ref: signoff.ref } : null,
+      check: signoff ? function(snapshots) { checkSignoffCodes_(snapshots, signoff.codes); } : null,
     });
-    if (signoff) checkSignoffCodes_(snapshots, signoff.codes);
-    const now = new Date().toISOString();
+  });
+}
+
+/**
+ * 共用核心：快照、檢查、寫入、重讀、復原。呼叫者必須持有文件鎖。
+ * 適用分頁上，不附老師的核可會清空三個簽核欄；拒絕不碰簽核欄。
+ * 快照與復原範圍是 WRITABLE_REVIEW_FIELDS 加上存在的簽核欄。
+ * options：
+ *   signoff    { by, ref } 或 null
+ *   check      function(snapshots)，寫入前的額外檢查（選單的短碼清單）
+ *   expected   每一列預期的指紋（Review 寫回：審閱頁記錄的 sheet-fingerprint）
+ *   dryRun     為真時做完全部檢查就回傳，不寫任何格
+ *   afterWrite function(result)，寫入並確認 status 後執行；拋錯時一樣全部復原
+ * 回傳 { actor, now, restoreFields, snapshots: [{ row, id, fingerprint, old, next }] }。
+ */
+function writeReviewRows_(sheet, columns, rows, decision, reason, options) {
+  options = options || {};
+  const signoffFields = SIGNOFF_SHEETS.indexOf(sheet.getName()) >= 0
+    ? SIGNOFF_FIELDS.filter(function(field) { return columns[field] != null; }) : [];
+  const restoreFields = WRITABLE_REVIEW_FIELDS.concat(signoffFields);
+  const actor = normalizeApprovalText_(Session.getActiveUser().getEmail());
+  if (actor === '') throw reviewError_('X12', '無法取得核可者身分。請確認 Apps Script 授權設定。');
+  const now = new Date().toISOString();
+  const snapshots = rows.map(function(row, index) {
+    const values = sheet.getRange(row, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
+    const fingerprint = normalizeApprovalText_(values[columns.current_fingerprint - 1]);
+    if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw reviewError_('X11', '第 ' + row + ' 列沒有可核可的 current_fingerprint。');
+    if (fingerprintForSheetRow_(sheet, columns, row) !== fingerprint) throw reviewError_('X11', '第 ' + row + ' 列的指紋公式與發布內容不符。');
+    if (options.expected && options.expected[index] !== fingerprint) {
+      throw reviewError_('X11', '第 ' + row + ' 列的內容與審閱頁不同：試算表版本 ' + fingerprint.slice(0, SIGNOFF_SHORT_CODE_LENGTH)
+        + '，審閱頁版本 ' + String(options.expected[index]).slice(0, SIGNOFF_SHORT_CODE_LENGTH) + '。');
+    }
+    const old = restoreFields.map(function(field) { return sheet.getRange(row, columns[field]).getValue(); });
+    return { row: row, id: normalizeApprovalText_(values[columns.id - 1]), fingerprint: fingerprint, old: old };
+  });
+  if (options.check) options.check(snapshots);
+  snapshots.forEach(function(item) {
+    const next = { review_decision: decision, review_fingerprint: item.fingerprint, reject_reason: reason };
+    if (decision === 'Approved') {
+      next.approved_by = actor;
+      next.approved_at = now;
+      next.approved_fingerprint = item.fingerprint;
+      signoffFields.forEach(function(field) { next[field] = ''; });
+      if (options.signoff) {
+        next.signoff_by = options.signoff.by;
+        next.signoff_ref = options.signoff.ref;
+        next.signoff_fingerprint = item.fingerprint;
+      }
+    }
+    item.next = next;
+  });
+  const result = { actor: actor, now: now, restoreFields: restoreFields, snapshots: snapshots };
+  if (options.dryRun) return result;
+  try {
     snapshots.forEach(function(item) {
       sheet.getRange(item.row, columns.review_decision).setValue('');
-      sheet.getRange(item.row, columns.review_fingerprint).setValue(item.fingerprint);
-      sheet.getRange(item.row, columns.reject_reason).setValue(reason);
-      if (decision === 'Approved') {
-        sheet.getRange(item.row, columns.approved_by).setValue(actor);
-        sheet.getRange(item.row, columns.approved_at).setValue(now);
-        sheet.getRange(item.row, columns.approved_fingerprint).setValue(item.fingerprint);
-        signoffFields.forEach(function(field) { sheet.getRange(item.row, columns[field]).setValue(''); });
-        if (signoff) {
-          sheet.getRange(item.row, columns.signoff_by).setValue(signoff.label);
-          sheet.getRange(item.row, columns.signoff_ref).setValue(signoff.ref);
-          sheet.getRange(item.row, columns.signoff_fingerprint).setValue(item.fingerprint);
-        }
-      }
+      Object.keys(item.next).forEach(function(field) {
+        if (field !== 'review_decision') sheet.getRange(item.row, columns[field]).setValue(item.next[field]);
+      });
     });
     SpreadsheetApp.flush();
     const changed = snapshots.some(function(item) {
       return normalizeApprovalText_(sheet.getRange(item.row, columns.current_fingerprint).getDisplayValue()) !== item.fingerprint;
     });
-    if (changed) throw new Error('審核期間內容已變更。所有審核欄位已復原。');
+    if (changed) throw reviewError_('X11', '審核期間內容已變更。所有審核欄位已復原。');
     snapshots.forEach(function(item) { sheet.getRange(item.row, columns.review_decision).setValue(decision); });
     SpreadsheetApp.flush();
     const expectedStatus = decision === 'Approved' ? 'Approved' : 'Rejected';
     if (snapshots.some(function(item) { return sheet.getRange(item.row, columns.status).getDisplayValue() !== expectedStatus; })) {
-      throw new Error('狀態公式未產生 ' + expectedStatus + '。所有審核欄位已復原。');
+      throw reviewError_('X11', '狀態公式未產生 ' + expectedStatus + '。所有審核欄位已復原。');
     }
+    if (options.afterWrite) options.afterWrite(result);
   } catch (error) {
-    if (snapshots) {
-      snapshots.forEach(function(item) {
-        restoreFields.forEach(function(field, index) { sheet.getRange(item.row, columns[field]).setValue(item.old[index]); });
-      });
-      SpreadsheetApp.flush();
-    }
+    snapshots.forEach(function(item) {
+      restoreFields.forEach(function(field, index) { sheet.getRange(item.row, columns[field]).setValue(item.old[index]); });
+    });
+    SpreadsheetApp.flush();
     throw error;
-  } finally {
-    lock.releaseLock();
   }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Review 核可寫回（feature 080）
+// ---------------------------------------------------------------------------
+
+/**
+ * 由 first officer 經 scripts.run 呼叫，執行者是 owner 的 Google 帳號。
+ * request：{ batchId, dryRun, sheet, rows: [{ key, fingerprint }], signoff: { by, ref } 或 null,
+ *            source: { briefing, version, rev, decisionAt } }
+ * 回傳：{ ok, batchId, dryRun, written: [{ key, row, fields }], refused: { code, message } 或 null }
+ * 一次呼叫是一篇：全部列寫入，或全部不寫。
+ */
+function approveRowsFromReview(request) {
+  const batchId = request && typeof request.batchId === 'string' ? request.batchId : '';
+  try {
+    return withDocumentLock_(function() { return approveRowsFromReviewLocked_(request); });
+  } catch (error) {
+    return {
+      ok: false, batchId: batchId, dryRun: Boolean(request && request.dryRun), written: [],
+      refused: { code: (error && error.code) || 'X12', message: String((error && error.message) || error) },
+    };
+  }
+}
+
+function approveRowsFromReviewLocked_(request) {
+  checkWritebackRequest_(request);
+  const spreadsheet = writebackSpreadsheet_();
+  const sheet = spreadsheet.getSheetByName(request.sheet);
+  if (!sheet) throw reviewError_('X8', '找不到分頁「' + request.sheet + '」。');
+  let columns;
+  try {
+    columns = resolveApprovalHeaders_(sheet);
+    if (SIGNOFF_SHEETS.indexOf(request.sheet) >= 0) requireSignoffColumns_(columns);
+  } catch (error) {
+    throw reviewError_('X8', error.message);
+  }
+  const signoff = checkWritebackSignoff_(request);
+  const keyField = request.sheet === 'site_tldr' ? 'order' : 'id';
+  const rows = request.rows.map(function(item) { return findRowByKey_(sheet, columns, keyField, item.key); });
+  const log = writebackLogSheet_(spreadsheet);
+  if (writebackLogRows_(log, request.batchId).length > 0) throw reviewError_('X12', '批次編號 ' + request.batchId + ' 已經用過。');
+  const result = writeReviewRows_(sheet, columns, rows, 'Approved', '', {
+    signoff: signoff,
+    expected: request.rows.map(function(item) { return item.fingerprint; }),
+    dryRun: Boolean(request.dryRun),
+    afterWrite: function(written) { appendWritebackLog_(log, request, written); },
+  });
+  return {
+    ok: true, batchId: request.batchId, dryRun: Boolean(request.dryRun), refused: null,
+    written: result.snapshots.map(function(item, index) {
+      return { key: request.rows[index].key, row: item.row, fields: item.next };
+    }),
+  };
+}
+
+/** 請求格式。格式不符一律不寫，不猜。 */
+function checkWritebackRequest_(request) {
+  const fail = function(message) { throw reviewError_('X12', '請求格式不符：' + message); };
+  if (!request || typeof request !== 'object') fail('不是物件。');
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(String(request.batchId || ''))) fail('batchId。');
+  if (REVIEW_WRITEBACK_SHEETS.indexOf(request.sheet) < 0) fail('sheet 必須是 ' + REVIEW_WRITEBACK_SHEETS.join('、') + '。');
+  if (!Array.isArray(request.rows) || request.rows.length === 0 || request.rows.length > 20) fail('rows 必須有 1 到 20 列。');
+  const seen = {};
+  request.rows.forEach(function(item) {
+    const key = normalizeApprovalText_(item && item.key);
+    if (key === '' || key.length > 40) fail('rows[].key。');
+    if (seen[key]) fail('rows[].key「' + key + '」重複。');
+    seen[key] = true;
+    if (!/^[a-f0-9]{64}$/.test(String(item.fingerprint || ''))) fail('rows[].fingerprint 必須是 64 字元十六進位。');
+  });
+  const source = request.source || {};
+  if (!/^briefing:[0-9a-f]{32}$/.test(String(source.briefing || ''))) fail('source.briefing。');
+  if (!/^[1-9][0-9]*$/.test(String(source.version || ''))) fail('source.version。');
+  if (!/^sha256:[0-9a-f]{64}$/.test(String(source.rev || ''))) fail('source.rev。');
+  if (source.decisionAt && !isApprovalIsoUtc_(String(source.decisionAt))) fail('source.decisionAt。');
+}
+
+function isReviewSignoffRef_(ref) {
+  const text = String(ref == null ? '' : ref);
+  return REVIEW_SIGNOFF_REF_PATTERN.test(text) && !/http/i.test(text) && text.indexOf('/r/') < 0 && text.indexOf('#') < 0;
+}
+
+/** T1 必須附老師簽核，T2 與 site_tldr 不可附（沒有簽核欄，076 D-4）。 */
+function checkWritebackSignoff_(request) {
+  const required = SIGNOFF_SHEETS.indexOf(request.sheet) >= 0;
+  const signoff = request.signoff;
+  if (!required) {
+    if (signoff != null) throw reviewError_('X10', '分頁「' + request.sheet + '」沒有簽核欄，不接受老師簽核。');
+    return null;
+  }
+  if (!signoff || typeof signoff !== 'object') throw reviewError_('X10', '分頁「' + request.sheet + '」必須附老師簽核。');
+  const by = normalizeApprovalText_(signoff.by);
+  const ref = normalizeApprovalText_(signoff.ref);
+  const labels = teacherLabels_();
+  if (labels.length === 0) throw reviewError_('X10', '指令碼屬性 ' + TEACHER_LABELS_PROPERTY + ' 尚未設定老師代稱。');
+  const names = by.split('、').map(normalizeApprovalText_);
+  if (by === '' || names.some(function(name) { return labels.indexOf(name) < 0; })) {
+    throw reviewError_('X10', 'signoff_by「' + by + '」有不在代稱清單內的名稱。');
+  }
+  if (!isReviewSignoffRef_(ref)) throw reviewError_('X10', 'signoff_ref 格式不符，或含連結。');
+  return { by: by, ref: ref };
+}
+
+/** 以 id（site_tldr 用 order）找列。找不到或重複就拒絕。不接受列號。 */
+function findRowByKey_(sheet, columns, keyField, key) {
+  const wanted = normalizeApprovalText_(key);
+  const matches = [];
+  for (let row = 2; row <= sheet.getLastRow(); row++) {
+    if (normalizeApprovalText_(sheet.getRange(row, columns[keyField]).getDisplayValue()) === wanted) matches.push(row);
+  }
+  if (matches.length === 0) throw reviewError_('X9', '分頁「' + sheet.getName() + '」找不到 ' + keyField + '「' + wanted + '」。');
+  if (matches.length > 1) throw reviewError_('X9', '分頁「' + sheet.getName() + '」的 ' + keyField + '「' + wanted + '」出現 ' + matches.length + ' 次（第 ' + matches.join('、') + ' 列）。');
+  return matches[0];
+}
+
+function writebackSpreadsheet_() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const id = PropertiesService.getScriptProperties().getProperty(WRITEBACK_SPREADSHEET_PROPERTY);
+  if (!id) throw reviewError_('X12', '取不到試算表。請設定指令碼屬性 ' + WRITEBACK_SPREADSHEET_PROPERTY + '。');
+  return SpreadsheetApp.openById(id);
+}
+
+/** 紀錄分頁由擁有者先建好並設保護（operations.md）。缺分頁或標題不符就不寫。 */
+function writebackLogSheet_(spreadsheet) {
+  const log = spreadsheet.getSheetByName(WRITEBACK_LOG_SHEET);
+  if (!log) throw reviewError_('X12', '缺少「' + WRITEBACK_LOG_SHEET + '」分頁。請先依 operations.md 建立。');
+  const headers = log.getRange(1, 1, 1, WRITEBACK_LOG_FIELDS.length).getDisplayValues()[0].map(normalizeApprovalText_);
+  if (headers.join('\n') !== WRITEBACK_LOG_FIELDS.join('\n')) {
+    throw reviewError_('X12', '「' + WRITEBACK_LOG_SHEET + '」分頁的標題列必須依序為 ' + WRITEBACK_LOG_FIELDS.join(', ') + '。');
+  }
+  return log;
+}
+
+/** 回傳該批次的紀錄：[{ logRow, record }]，record 以 WRITEBACK_LOG_FIELDS 為鍵。 */
+function writebackLogRows_(log, batchId) {
+  const out = [];
+  for (let row = 2; row <= log.getLastRow(); row++) {
+    const values = log.getRange(row, 1, 1, WRITEBACK_LOG_FIELDS.length).getDisplayValues()[0];
+    if (values[0] !== batchId) continue;
+    const record = {};
+    WRITEBACK_LOG_FIELDS.forEach(function(field, index) { record[field] = values[index]; });
+    out.push({ logRow: row, record: record });
+  }
+  return out;
+}
+
+/** 格子的值轉成紀錄用的文字。 */
+function cellText_(value) {
+  if (value instanceof Date) return value.toISOString();
+  return value == null ? '' : String(value);
+}
+
+/** 每一格一筆。以純文字格式寫入，避免舊值以「=」開頭時變成公式。 */
+function appendWritebackLog_(log, request, result) {
+  const lines = [];
+  result.snapshots.forEach(function(item, index) {
+    result.restoreFields.forEach(function(field, fieldIndex) {
+      lines.push([
+        request.batchId, result.now, request.sheet, normalizeApprovalText_(request.rows[index].key), String(item.row),
+        item.fingerprint, request.source.briefing, String(request.source.version), request.source.rev,
+        String(request.source.decisionAt || ''), field, cellText_(item.old[fieldIndex]), cellText_(item.next[field]), '',
+      ]);
+    });
+  });
+  const range = log.getRange(log.getLastRow() + 1, 1, lines.length, WRITEBACK_LOG_FIELDS.length);
+  range.setNumberFormat('@');
+  range.setValues(lines);
+  SpreadsheetApp.flush();
+}
+
+/**
+ * 退回一個批次（feature 080 第 3.7 節）。只還原「目前值仍等於當時寫入值」的格；
+ * 寫入後被改過的格不動，列在 skipped。紀錄分頁該批每一筆寫上 undone_at。
+ * request：{ batchId }。回傳：{ ok, batchId, restored, skipped, status, refused }。
+ */
+function undoReviewWriteback(request) {
+  const batchId = request && typeof request.batchId === 'string' ? request.batchId : '';
+  try {
+    return withDocumentLock_(function() { return undoReviewWritebackLocked_(batchId); });
+  } catch (error) {
+    return {
+      ok: false, batchId: batchId, restored: [], skipped: [], status: [],
+      refused: { code: (error && error.code) || 'X12', message: String((error && error.message) || error) },
+    };
+  }
+}
+
+function undoReviewWritebackLocked_(batchId) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(batchId)) throw reviewError_('X12', '請求格式不符：batchId。');
+  const spreadsheet = writebackSpreadsheet_();
+  const log = writebackLogSheet_(spreadsheet);
+  const entries = writebackLogRows_(log, batchId);
+  if (entries.length === 0) throw reviewError_('U1', '紀錄分頁沒有批次 ' + batchId + '。');
+  const pending = entries.filter(function(entry) { return entry.record.undone_at === ''; });
+  if (pending.length === 0) throw reviewError_('U2', '批次 ' + batchId + ' 已經退回過。');
+  const now = new Date().toISOString();
+  const restored = [];
+  const skipped = [];
+  const targets = {};
+  const undoneColumn = WRITEBACK_LOG_FIELDS.indexOf('undone_at') + 1;
+  pending.forEach(function(entry) {
+    const rec = entry.record;
+    const skip = function(reason) {
+      skipped.push({ key: rec.row_key, field: rec.field, reason: reason });
+      log.getRange(entry.logRow, undoneColumn).setValue('skipped ' + now);
+    };
+    const sheet = spreadsheet.getSheetByName(rec.sheet);
+    if (!sheet) return skip('找不到分頁');
+    let columns;
+    let row;
+    try {
+      columns = resolveApprovalHeaders_(sheet);
+      row = findRowByKey_(sheet, columns, rec.sheet === 'site_tldr' ? 'order' : 'id', rec.row_key);
+    } catch (error) {
+      return skip(error.message);
+    }
+    if (columns[rec.field] == null) return skip('找不到欄位');
+    const cell = sheet.getRange(row, columns[rec.field]);
+    if (cellText_(cell.getValue()) !== rec.new_value) return skip('寫入後已被改過');
+    cell.setValue(rec.old_value);
+    restored.push({ key: rec.row_key, field: rec.field });
+    log.getRange(entry.logRow, undoneColumn).setValue(now);
+    targets[rec.sheet + '\n' + rec.row_key] = { sheet: sheet, columns: columns, row: row, key: rec.row_key };
+  });
+  SpreadsheetApp.flush();
+  const status = Object.keys(targets).map(function(name) {
+    const target = targets[name];
+    return { key: target.key, status: target.sheet.getRange(target.row, target.columns.status).getDisplayValue() };
+  });
+  return { ok: true, batchId: batchId, restored: restored, skipped: skipped, status: status, refused: null };
 }

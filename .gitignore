@@ -49,3 +49,6 @@ docs/meetup-chats/
 /docs/content-review/links.local.json
 /docs/content-review/INDEX.md
 /docs/content-review/INDEX-T2.md
+# content-review writeback (feature 080): the plan holds Review display names; signers maps names to teacher labels
+/docs/content-review/writeback-plan.local.json
+/docs/content-review/signers.local.json
