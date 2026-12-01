@@ -9,7 +9,7 @@ verdict:
 score: 0.8
 worktree: .worktrees/spacedock-ensign-069-content-audit-followups
 issue:
-pr: "#54"
+pr: pr-merge:54
 mod-block: merge:pr-merge
 gates:
     version: 1
