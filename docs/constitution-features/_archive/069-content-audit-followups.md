@@ -1,16 +1,16 @@
 ---
 id: 069
 title: 067 後續：查核工具自指舊路徑、綁進上線條件、紀年與閱讀順序入檔
-status: review
+status: complete
 source: 067 review R2 ＋ captain 2026-09-29 三項決定（聊天中裁示）
 started: 2026-09-29T18:59:22Z
-completed:
-verdict:
+completed: 2026-12-01T21:57:38Z
+verdict: PASSED
 score: 0.8
 worktree: .worktrees/spacedock-ensign-069-content-audit-followups
 issue:
 pr: pr-merge:54
-mod-block: merge:pr-merge
+mod-block:
 gates:
     version: 1
     records:
@@ -96,7 +96,7 @@ gates:
                 reason: 'Captain approved in chat 2026-12-01 (「069 approve」): review cycle 3 PASSED on a447223, no new findings.'
               application:
                 target-stage: complete
-                state: pending
+                state: consumed
 review-round:
     id: round:069:review:1
     stage: review
@@ -105,6 +105,7 @@ review-round:
         id: briefing:069:review:round-1
         digest: sha256:c8d7a5394313da2f74a7f6811303b31267db42f431d851d55d962cf339e6a7cd
         room-ref: '@review/review/round-1'
+archived: 2026-12-01T21:57:38Z
 ---
 
 `067`（PR #42）已合併並封存。它的 review 與 captain 在 gate 上的決定留下四件要落地的事，本票一次處理。
