@@ -1,15 +1,15 @@
 ---
 title: Review 核可寫回試算表（取代試算表審核選單）
-status: review
+status: complete
 source: captain 2026-11-25（content-review 審稿流程討論）
 started: 2026-11-25T23:01:11Z
-completed:
-verdict:
+completed: 2026-12-01T21:57:37Z
+verdict: PASSED
 score:
 worktree: .worktrees/spacedock-ensign-080-review-signoff-writeback
 issue:
 pr: pr-merge:53
-mod-block: merge:pr-merge
+mod-block:
 id: 080
 gates:
     version: 1
@@ -51,7 +51,8 @@ gates:
                 reason: 'Captain approved in chat 2026-11-30 (「080 approve」): review PASSED, R-1 fixed (a5836d9), R-2 declined as deferred risk.'
               application:
                 target-stage: complete
-                state: pending
+                state: consumed
+archived: 2026-12-01T21:57:37Z
 ---
 
 ## 要解決的問題
