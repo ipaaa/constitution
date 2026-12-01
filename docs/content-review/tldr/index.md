@@ -11,10 +11,11 @@ worktree:
 issue:
 pr:
 sheet: TL;DR 分頁
-review-briefing: briefing:1bda9a76d19ef9e03b8b89a9f04d6abf
-review-version: 1
-review-rev: sha256:cf76d4bfae576e55d84d02cd411ac58a036f7a4a8f126645b6bc11d70064d955
-review-expiry: 2026-12-03T00:09:16.092Z
+sheet-fingerprint: 0=c515de0582072d84e176e66ee265858251548ae04868be5fbcb76ab81488cd84,1=dadc054744df0b265511630040245ab042b6c5c56ce6503f3c1fcfdc303521cc,2=ec71e9dead43d7b66893c281033c579c55beb6196b332a7d7929919bdbbb4f9c,3=e5d92af98fb39cd9cfe7f046c49dca0af7cdb9bb359c47dae1ce93143368a91b
+review-briefing: briefing:462d5573506aa061f345ff137849c862
+review-version: 2
+review-rev: sha256:842f0e7a002b829439bbeac1df2dc42cdcaa35f5c3fe83830144c5edb55978d9
+review-expiry: 2026-12-08T22:13:43.425Z
 owner-decision:
 owner-decided-at:
 ---
@@ -36,6 +37,16 @@ Verified by: `subspace-relay-client feedback <review-url>` 中，每個 `##` 節
 - 2026-11-26T00:09:19Z — 發布審閱頁 `tldr/tldr.md`（內容直接讀自試算表）。等待專家留言與 owner 決定。
 
 ### 各節專家簽核（版本 1）
+
+| 節 | 簽核 |
+|---|---|
+| 1 分鐘看懂 | — |
+
+### 版本 2（briefing:462d5573506aa061f345ff137849c862）
+
+- 2026-12-01T22:13:52Z — 依 captain 指示（2026-12-01）以 feature 080 新版 render 重新產生並 `revise` 同一連結：延長期限至 2026-12-08T22:13:43.425Z，並寫入 `sheet-fingerprint`。內容各節不變；讀取日期更新。
+
+### 各節專家簽核（版本 2）
 
 | 節 | 簽核 |
 |---|---|

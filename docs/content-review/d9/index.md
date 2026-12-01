@@ -11,10 +11,11 @@ worktree:
 issue:
 pr:
 sheet: Track 2_discussion
-review-briefing: briefing:995dacf318d8055b42e6eff7e9b92d3f
-review-version: 1
-review-rev: sha256:09618395b04a7994852d917a2046e9af9f842432cc1c5ae3e28999b71073a719
-review-expiry: 2026-12-03T00:08:28.417Z
+sheet-fingerprint: 0ff9a14a198ed034b360483720b5ee86c8047d93d7a42f2f4a6f1fabfe5654ca
+review-briefing: briefing:92fa77a17becd40677053d70844ebe09
+review-version: 2
+review-rev: sha256:5d6f74834f85ebbd3e36dd1acc70fb626deca299a8672125ceed60ec7f00882e
+review-expiry: 2026-12-08T22:03:14.632Z
 owner-decision:
 owner-decided-at:
 ---
@@ -36,6 +37,18 @@ Verified by: `subspace-relay-client feedback <review-url>` 中，每個 `##` 節
 - 2026-11-26T00:08:31Z — 發布審閱頁 `d9/d9.md`（內容直接讀自試算表）。等待專家留言與 owner 決定。
 
 ### 各節專家簽核（版本 1）
+
+| 節 | 簽核 |
+|---|---|
+| 出處資訊 | — |
+| 重點整理 | — |
+| 貓頭鷹短評 | — |
+
+### 版本 2（briefing:92fa77a17becd40677053d70844ebe09）
+
+- 2026-12-01T22:03:24Z — 依 captain 指示（2026-12-01）以 feature 080 新版 render 重新產生並 `revise` 同一連結：延長期限至 2026-12-08T22:03:14.632Z，並寫入 `sheet-fingerprint`。內容各節不變；讀取日期更新。
+
+### 各節專家簽核（版本 2）
 
 | 節 | 簽核 |
 |---|---|

@@ -34,6 +34,8 @@
 
 > **給編輯**
 >
-> 試算表分頁 `TL;DR 分頁`，列 `tldr`（第 2–5 列），試算表狀態 `Approved`。內容直接讀自試算表 SSOT_收集區（2026-11-26 讀取）。修改一律回到試算表。版面對照 `src/app/present/[id]/page.tsx`（tldr 對照列表頁的「1 分鐘看懂」）。
+> 試算表分頁 `TL;DR 分頁`，列 `tldr`（第 2–5 列），試算表狀態 `Approved`。內容直接讀自試算表 SSOT_收集區（2026-12-01 讀取）。修改一律回到試算表。版面對照 `src/app/present/[id]/page.tsx`（tldr 對照列表頁的「1 分鐘看懂」）。
+>
+> 版本短碼 order 0 `c515de05`、order 1 `dadc0547`、order 2 `ec71e9de`、order 3 `e5d92af9`：試算表該列內容指紋的前 8 字元。寫回試算表時比對。
 >
 > 預覽元素對應的試算表欄位：標題 `title`；各點 `abstract`（每行一點）；出處 `link`

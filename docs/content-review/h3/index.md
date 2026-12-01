@@ -11,10 +11,11 @@ worktree:
 issue:
 pr:
 sheet: Track 1_history
-review-briefing: briefing:312d29ce770d68648e8113278c7cb7ad
-review-version: 1
-review-rev: sha256:a4ef136430827f0d9fc67ab34436a4201c2dc5bd45190fd3aa6bdaab86df9624
-review-expiry: 2026-12-02T22:45:01.319Z
+sheet-fingerprint: b03589403ba9a4fd99e428db83425928116549ba3962c2f60372066849572319
+review-briefing: briefing:2f5517ebe2456c861ad50002dfecc849
+review-version: 2
+review-rev: sha256:ba19091a1ab9fb01e8f4797899daba8e63652539ae82e981686c2f1f56b117f1
+review-expiry: 2026-12-08T22:08:28.262Z
 owner-decision:
 owner-decided-at:
 ---
@@ -36,6 +37,17 @@ Verified by: `subspace-relay-client feedback <review-url>` 中，每個 `##` 節
 - 2026-11-25T22:45:04Z — 發布審閱頁 `h3/h3.md`（內容直接讀自試算表）。等待專家留言與 owner 決定。
 
 ### 各節專家簽核（版本 1）
+
+| 節 | 簽核 |
+|---|---|
+| 左半邊｜憲法原則 | — |
+| 右半邊｜大法官解釋 | — |
+
+### 版本 2（briefing:2f5517ebe2456c861ad50002dfecc849）
+
+- 2026-12-01T22:08:37Z — 依 captain 指示（2026-12-01）以 feature 080 新版 render 重新產生並 `revise` 同一連結：延長期限至 2026-12-08T22:08:28.262Z，並寫入 `sheet-fingerprint`。內容各節不變；讀取日期更新。
+
+### 各節專家簽核（版本 2）
 
 | 節 | 簽核 |
 |---|---|
