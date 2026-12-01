@@ -71,6 +71,7 @@ robots: { index: false, follow: false },
 正式發布時才移除。追蹤項目見 `docs/health-check/TODO.md` 的 P3-8。
 移除前必須通過 `docs/constitution-features/_archive/056-pre-launch-checklist.md` 的上線前檢查清單。
 該票第三節的 gate 執行清單 G-1 至 G-8 八項全數通過，才可移除這一行。
+另須通過 `docs/health-check/TODO.md` P3-8 列出的全部解除條件（其中解除條件二：手動執行 `node scripts/content-audit.mjs check`，離開碼為 0）。全部通過，才可移除。
 
 ### 5. 不要讓 AI 生成的內容上線
 

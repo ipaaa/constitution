@@ -36,7 +36,7 @@
 ## 正式 SSOT 部署
 
 **已完成**：2026-09-29，feature 050 部署窗口 S1–S9。完整 runbook、實測證據與逐步驗收見
-[`../constitution-features/050-ssot-approval-deployment.md`](../constitution-features/050-ssot-approval-deployment.md)。
+[`../constitution-features/_archive/050-ssot-approval-deployment.md`](../constitution-features/_archive/050-ssot-approval-deployment.md)。
 本節只收編日後會再用到的規則。
 
 ### 欄位位置（2026-09-29 讀取發布版 CSV 標題列，歷史讀數）
@@ -382,7 +382,7 @@ git diff -- src/data/history.json src/data/discussions.json
 >
 > **已知暫時性失敗**：發布版 CSV 的部分快取會回傳計算中的 `status`，
 > 同步印出多行 `實際為「載入中…」` 並中止，不寫入任何檔案。內容本身沒有錯。
-> 稍後重跑即可。追蹤票：[`../constitution-features/070-sync-csv-loading-snapshot.md`](../constitution-features/070-sync-csv-loading-snapshot.md)。
+> 稍後重跑即可。追蹤票：[`../constitution-features/_archive/070-sync-csv-loading-snapshot.md`](../constitution-features/_archive/070-sync-csv-loading-snapshot.md)。
 >
 > **2026-09-29 補述（feature 070）：上一段「同步印出多行 `實際為「載入中…」` 並中止」已不成立。**
 > 同步現在會自動重抓計算中的版本，最多 8 次，並且只採用算完的版本。
@@ -437,7 +437,7 @@ Node 會重算指紋，並比對 `review_fingerprint`、`approved_fingerprint` �
 **補述（2026-09-29，feature 070 design）**：上面的清單少一種錯誤。它不是內容錯誤。
 
 〈同步〉的「已知暫時性失敗」已記下同一種失敗。本補述補上 `#NAME?` 與分辨方法。
-追蹤票已改名為 [`../constitution-features/070-sync-csv-loading-snapshot.md`](../constitution-features/070-sync-csv-loading-snapshot.md)；
+追蹤票已改名為 [`../constitution-features/_archive/070-sync-csv-loading-snapshot.md`](../constitution-features/_archive/070-sync-csv-loading-snapshot.md)；
 〈同步〉那則補述的連結仍指向改名前的檔名。
 
 - 訊息：`status 必須是 Approved、Rejected、Needs review 或空白，實際為「載入中…」。`

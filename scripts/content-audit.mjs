@@ -2,7 +2,7 @@
 /**
  * 全站中文內容的法律事實查核。
  *
- * 規格見 docs/constitution-features/systematic-chinese-content-legal-audit.md 的 `## Design（2026-09-29）`。
+ * 規格見 docs/constitution-features/_archive/systematic-chinese-content-legal-audit.md 的 `## Design（2026-09-29）`。
  * 界線分三層：
  *   M（機器判）：M1–M6。repo 內有權威來源，判準不需要理解語意。`check` 全過時離開碼 0。
  *   L（機器找、人判）：L1–L4。判不了對錯，但能把講同一件事的句子集中。
@@ -451,7 +451,7 @@ export function renderReadingList(units, ctx, { commit = '(unknown)', date = new
   w(`# 內容查核閱讀清單（${date}）`);
   w();
   w(`產生於 commit \`${commit}\`。重跑：\`node scripts/content-audit.mjs reading-list > <檔名>\`。`);
-  w('規格見 `docs/constitution-features/systematic-chinese-content-legal-audit.md`（本票 `067`）。');
+  w('規格見 `docs/constitution-features/_archive/systematic-chinese-content-legal-audit.md`（本票 `067`）。');
   w('M 層（機器判）不在本清單。跑 `node scripts/content-audit.mjs check` 看 M 層結果。');
   w('修正途徑欄：`PR` 表示改原始碼；`改試算表` 表示該檔是試算表同步的產物，不得手改（`AGENTS.md` 第 2 條）。');
   w();
@@ -504,7 +504,8 @@ export function renderReadingList(units, ctx, { commit = '(unknown)', date = new
 
   w('## L4 全站紀年盤點');
   w();
-  w('逐檔列出民國與西元紀年各幾處（已扣除判決字號）。全站用哪一套是編輯決定，待 captain 拍板。');
+  w('逐檔列出民國與西元紀年各幾處（已扣除判決字號）。');
+  w('全站慣例見 `docs/project/content-conventions.md`。本表列出現況，不符慣例處是待修項目。');
   w('`M5` 只管同一段內的混用；本表管全站的一致性。');
   w();
   w('| 檔 | 民國 | 西元 | 民國年出現處（行） |');
@@ -531,19 +532,31 @@ export function renderReadingList(units, ctx, { commit = '(unknown)', date = new
     public: isPublic(file),
     route: us[0].route,
   }));
-  files.sort((a, b) => Number(b.public) - Number(a.public) || b.chars - a.chars);
-  const total = files.reduce((s, f) => s + f.chars, 0);
-  w(`## H 逐檔閱讀清單（${files.length} 檔，約 ${total.toLocaleString('en-US')} 字）`);
+  files.sort((a, b) => b.chars - a.chars);
+  const sum = (fs) => fs.reduce((s, f) => s + f.chars, 0).toLocaleString('en-US');
+  w(`## H 逐檔閱讀清單（${files.length} 檔，約 ${sum(files)} 字）`);
   w();
   w('因果敘述（H1）、法律效果的精確度（H2）、語氣與立場（H3）沒有表面特徵可定位，只能逐檔讀。');
-  w(`公開頁面（\`PUBLIC_PAGES\`：${ctx.publicPages.join('、')}）用到的檔排在前面。`);
+  w('閱讀順序（captain 2026-09-29 決定）：法學背景審閱者先讀 H-1，再讀 H-2。');
+  w(`H-1 是公開頁面（\`PUBLIC_PAGES\`：${ctx.publicPages.join('、')}）用到的檔，含全站共用的版面檔。`);
   w(`「⟦⟧」欄是抽取時無法代入的插值數。那些位置的文字機器看不到，M 層也看不到，要讀原始碼。`);
+  const table = (fs) => {
+    w('| 讀完 | 檔 | 字數 | 公開 | 修正途徑 | ⟦⟧ | 用到它的路由 |');
+    w('|---|---|---|---|---|---|---|');
+    for (const f of fs) {
+      w(`| [ ] | \`${f.file}\` | ${f.chars} | ${f.public ? '是' : ''} | ${f.route} | ${f.holes || ''} | ${f.routes.join(' ') || '（沒有路由 import 它，讀者目前看不到）'} |`);
+    }
+  };
+  const first = files.filter((f) => f.public);
+  const rest = files.filter((f) => !f.public);
   w();
-  w('| 讀完 | 檔 | 字數 | 公開 | 修正途徑 | ⟦⟧ | 用到它的路由 |');
-  w('|---|---|---|---|---|---|---|');
-  for (const f of files) {
-    w(`| [ ] | \`${f.file}\` | ${f.chars} | ${f.public ? '是' : ''} | ${f.route} | ${f.holes || ''} | ${f.routes.join(' ') || '（沒有路由 import 它，讀者目前看不到）'} |`);
-  }
+  w(`### H-1 先讀：公開頁面的來源檔（${first.length} 檔，約 ${sum(first)} 字）`);
+  w();
+  table(first);
+  w();
+  w(`### H-2 後讀：其餘檔（${rest.length} 檔，約 ${sum(rest)} 字）`);
+  w();
+  table(rest);
   return lines.join('\n') + '\n';
 }
 
