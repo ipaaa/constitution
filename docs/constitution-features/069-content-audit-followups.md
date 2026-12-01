@@ -10,7 +10,7 @@ score: 0.8
 worktree: .worktrees/spacedock-ensign-069-content-audit-followups
 issue:
 pr:
-mod-block: merge:pr-merge
+mod-block:
 gates:
     version: 1
     records:
@@ -30,6 +30,22 @@ gates:
                 at: "2026-09-30T18:50:08.462617Z"
                 decision: approve
                 reason: 'Captain approved 069 verify in chat 2026-09-30 (「核准」): facts verified against sources incl. Judicial Yuan example; P3-8 two conditions, 056 line unchanged, G-7 PASS; 19 paths correct; M6 only /about:38. V-1 split to a new small ticket per captain.'
+              application:
+                target-stage: review
+                state: consumed
+            - id: gate-attempt:069-verify-2
+              briefing:
+                id: briefing:069:verify:attempt-2:revision-1
+                digest: sha256:1df12d826434a137fe08a141f58877cdfde325436a1a6ad37a2a18caa7f0d82f
+                room-ref: '@review/verify/briefing-2'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:069:verify:2
+                briefing: briefing:069:verify:attempt-2:revision-1
+                by: person:captain
+                at: "2026-11-30T21:47:55.041197Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-11-30 (「069 核可」): verify cycle 2 PASSED on main-merged HEAD 8fc6be1; advance to review.'
               application:
                 target-stage: review
                 state: consumed
@@ -64,7 +80,12 @@ gates:
                 reason: 'Captain approved in chat 2026-09-30 (「approve all」): 069 review cycle 2 PASSED, captain-approved rule-4 text, no new findings.'
               application:
                 target-stage: complete
-                state: pending
+                state: superseded
+            - id: gate-attempt:069-review-3
+              briefing:
+                id: briefing:069:review:attempt-3:revision-1
+                digest: sha256:6b37356b1404be0b342d89f6de6cfe43d8f64b25c4c12a5766728a78f49b22ae
+                room-ref: '@review/review/briefing-3'
 review-round:
     id: round:069:review:1
     stage: review

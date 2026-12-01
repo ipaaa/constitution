@@ -1,0 +1,15 @@
+{
+  "type": "Briefing",
+  "version": "1",
+  "id": "briefing:080:review:attempt-1:revision-1",
+  "question": "080 review 結論 PASSED（R-1 已修、R-2 decline）。核可進入 complete 並走 PR 合併？",
+  "artifacts": [
+    {
+      "id": "artifact:080:review:attempt-1:revision-1:item-1",
+      "uri": "git-root://main/75714c364d809d68ec655fa112c5a7450d409513/docs/constitution-features/080-review-signoff-writeback.md",
+      "rev": "sha256:f58e1162e99cc8d76a7eb94d70fc0ef78df980f54e601350af9e37914f69b972",
+      "mediaType": "text/markdown",
+      "summary": "Independent review reproduced AC-1..AC-11 (14 mutations all turned tests red; real-sheet parts of AC-3/5/6/8/9/10 remain captain V-1..V-8; AC-12 pending P-1). 245 tests, 244 pass, 0 fail; src/ untouched; build byte-identical. R-1 doc supplements added (a5836d9); R-2 declined as deferred risk."
+    }
+  ]
+}

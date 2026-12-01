@@ -1,6 +1,6 @@
 ---
 title: Review 核可寫回試算表（取代試算表審核選單）
-status: implement
+status: review
 source: captain 2026-11-25（content-review 審稿流程討論）
 started: 2026-11-25T23:01:11Z
 completed:
@@ -9,8 +9,49 @@ score:
 worktree: .worktrees/spacedock-ensign-080-review-signoff-writeback
 issue:
 pr:
-mod-block:
+mod-block: merge:pr-merge
 id: 080
+gates:
+    version: 1
+    records:
+        - id: gate:080:verify
+          stage: verify
+          attempts:
+            - id: gate-attempt:080-verify-1
+              briefing:
+                id: briefing:080:verify:attempt-1:revision-1
+                digest: sha256:a2f61991462c4452b9a0817d8119ed4ad885000f278ac990f3141e498356f6ec
+                room-ref: '@review/verify/briefing-1'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:080:verify:1
+                briefing: briefing:080:verify:attempt-1:revision-1
+                by: person:captain
+                at: "2026-11-30T21:16:48.515392Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-11-30: 080 verify PASSED, advance to review; accepts F-1 line-count overrun.'
+              application:
+                target-stage: review
+                state: consumed
+        - id: gate:080:review
+          stage: review
+          attempts:
+            - id: gate-attempt:080-review-1
+              briefing:
+                id: briefing:080:review:attempt-1:revision-1
+                digest: sha256:c5053bcdfb2b257a725c7b940d294bc360c5a6c1eaf800ff9de15333224d918e
+                room-ref: '@review/review/briefing-1'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:080:review:1
+                briefing: briefing:080:review:attempt-1:revision-1
+                by: person:captain
+                at: "2026-11-30T21:47:55.273143Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-11-30 (「080 approve」): review PASSED, R-1 fixed (a5836d9), R-2 declined as deferred risk.'
+              application:
+                target-stage: complete
+                state: pending
 ---
 
 ## 要解決的問題
@@ -478,3 +519,5 @@ review briefing:<32 位十六進位> v<版本號> ann:<annotation id>[,<annotati
 ### Summary
 
 依 FO 授權處理兩項發現。R-1 已修正（`a5836d9`）：兩份文件各追加一則補述，寫明 P-0 已完成。R-2 依授權 decline，並記錄升級條件。修正後全套測試仍通過。最終建議 PASSED，沒有剩餘條件。部署相關 AC 仍待 captain 執行 V-1 至 V-8。
+
+- 合併 main（`dfc7d06`）進候選 `75714c3`：只有本票檔衝突。保留 main 的 frontmatter 與全部章節，並保留兩邊的 Stage Report。排除 `docs/constitution-features/` 後，`git diff main` 與合併前 `git diff b80289c 75714c3` 逐行相同（2596 行）。合併後 `node --test tests/*.test.mjs`：245 項 244 過、0 失敗、1 略過；`tsc --noEmit` 結束碼 0。
