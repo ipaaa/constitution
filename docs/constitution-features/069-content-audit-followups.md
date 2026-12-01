@@ -86,6 +86,17 @@ gates:
                 id: briefing:069:review:attempt-3:revision-1
                 digest: sha256:6b37356b1404be0b342d89f6de6cfe43d8f64b25c4c12a5766728a78f49b22ae
                 room-ref: '@review/review/briefing-3'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:069:review:3
+                briefing: briefing:069:review:attempt-3:revision-1
+                by: person:captain
+                at: "2026-12-01T19:44:26.41422Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-12-01 (「069 approve」): review cycle 3 PASSED on a447223, no new findings.'
+              application:
+                target-stage: complete
+                state: pending
 review-round:
     id: round:069:review:1
     stage: review
