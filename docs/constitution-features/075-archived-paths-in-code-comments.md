@@ -1,13 +1,13 @@
 ---
 id: 075
 title: 程式註解與歷史檔中已封存票的舊路徑
-status: design
+status: implement
 source: 069 verify V-1；captain 2026-09-30 決定另開小票
 started: 2026-12-02T20:31:06Z
 completed:
 verdict:
 score:
-worktree:
+worktree: .worktrees/spacedock-ensign-075-archived-paths-in-code-comments
 issue:
 pr:
 ---
