@@ -1,7 +1,7 @@
 ---
 id: 051
 title: 內容來源標記與可重跑的來源掃描
-status: verify
+status: review
 source: captain 2026-09-04（把關機制體檢第三類；captain 明確核准建立常設檢查）
 started: 2026-09-30T17:18:46Z
 completed:
@@ -51,6 +51,17 @@ gates:
                 id: briefing:051:verify:attempt-3:revision-1
                 digest: sha256:d4085d657768b6bd072294c6c640b67dd9524cb7580446a42bb4ad87860d3e27
                 room-ref: '@review/verify/briefing-3'
+              resolution:
+                type: Resolution
+                id: resolution:spacedock:051:verify:3
+                briefing: briefing:051:verify:attempt-3:revision-1
+                by: person:captain
+                at: "2026-12-02T20:55:26.016821Z"
+                decision: approve
+                reason: 'Captain approved in chat 2026-12-02 (「051 核可」): verify cycle 3 PASSED on d20d17f, no new findings.'
+              application:
+                target-stage: review
+                state: consumed
         - id: gate:051:review
           stage: review
           attempts:
