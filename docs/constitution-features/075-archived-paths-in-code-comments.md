@@ -104,8 +104,8 @@ command grep -rnE 'constitution-features/(070-sync-csv-loading-snapshot|064-trac
 - **AC-1 M6 只剩 `/about`。** `node scripts/content-audit.mjs check` 的 M6 恰好一筆：`src/app/about/page.tsx:38`（M4／M5 的既有失敗不屬本票，數量不變：M4=1、M5=2）。
   Verified by: 實跑 `node scripts/content-audit.mjs check 2>&1 | command grep '^M6'`，輸出一行且為 `/about:38`。
   會讓它失敗的改動：把第 6、7、8 處任一行的 `_archive/` 拿掉（M6 回到 2 筆以上）。
-- **AC-2 舊路徑 grep 只剩 record 原句。** 上列 grep 恰好輸出一行：`docs/health-check/2026-09-03-editor-onboarding.md:481`。其餘第 1–4、6–8 處各為 0。
-  Verified by: 實跑上列 grep，`| wc -l` 為 1，且該行為 :481。另對 8 個 old path 各跑一次 `command grep -rnF '<old>' scripts tests src docs/content-pipeline docs/health-check`，070／064／068／080 為 0，050 為 1（:481）。
+- **AC-2 舊路徑 grep 只剩 record 原句。** 選 B：上列 grep 恰好輸出一行：`docs/health-check/2026-09-03-editor-onboarding.md:481`。選 A：恰好兩行，另一行是範圍外的第 9 處 `scripts/content-review/writeback.mjs:16`。兩案下第 1–4、6–8 處皆為 0。基準 `a254eb0` 實跑此式輸出 9 行（第 1–9 處），證明此式抓得到每一處。
+  Verified by: 實跑上列 grep，`| wc -l` 為 1（選 A 為 2），且含 :481。另對 8 個 old path 各跑一次 `command grep -rnF '<old>' scripts tests src docs/content-pipeline docs/health-check`，070／064／068／080 為 0，050 為 1（:481）。
   會讓它失敗的改動：任一處漏改（計數 >1）；或在補述中逐字寫出舊路徑（計數 2）；或改寫 :481（計數 0，同時違反 AC-3）。
 - **AC-3 record 只追加。** `git diff <base>..HEAD -- docs/health-check/2026-09-03-editor-onboarding.md` 只有 `+` 行、無 `-` 行，且新增行都在原檔末行（481）之後；新增內容含 `_archive/050-ssot-approval-deployment.md`。
   Verified by: `git diff --numstat` 的刪除數為 0；`command grep -c '_archive/050-ssot-approval-deployment.md'` 該檔 ≥ 1。
@@ -148,3 +148,16 @@ command grep -rnE 'constitution-features/(070-sync-csv-loading-snapshot|064-trac
 - `docs/INDEX.md`：沒有新增或刪除文件；`069` 改連結時也未動〈最後查核〉欄，比照。
 - `scripts/content-audit.mjs`、`AGENTS.md`、workflow README：第三節的成因與選項只記在本票，不新增常設檢查、lint 或流程規則（captain 2026-12-02 附帶條件）。
 - 已封存的票檔（`_archive/` 下的 069、080 等）：封存檔不改。
+
+## Stage Report: design
+
+- DONE: Scope covers the original 5 code-comment/history locations plus the 3 new M6 findings left by 080's archive (docs/content-pipeline/design.md:904, operations.md:123, operations.md:254), each re-verified on current main with its correct _archive/ target.
+  Design 第一節表列 8 處，皆在 `a254eb0` 以 `command grep` 實測、`_archive/` 目標檔與所引章節確認存在；sync-content 行號漂移 558→561；範圍變更與來源記於〈範圍變更（2026-12-02）〉。
+- DONE: Acceptance criteria are falsifiable: after implement, `node scripts/content-audit.mjs check` reports M6 only for src/app/about/page.tsx:38, and a grep for each old path returns 0; name the edit that would flip each.
+  AC-1～AC-5 各附 Verified by 與會翻轉的改動；舊路徑 grep 在基準實跑輸出 9 行（證明抓得到）；record 原句 :481 依規保留，故 050 計數定為 1 而非 0，已明寫。
+- DONE: Documentation impact split into 現在更新 / 實作後更新 / 不更新, with record-status docs fixed only by appended 補述, never rewritten.
+  第七節；editor-onboarding.md 只追加補述（AC-3 以 diff 刪除數 0 驗證），plan/evergreen 比照 `70c5c7e` 原地改連結。
+
+### Summary
+
+依 captain 2026-12-02 範圍變更，把 080 封存留下的 3 筆 M6 併入，連同原 5 處在 current main 重驗並定出 `_archive/` 目標。全 repo 掃描另找到 6 處同類斷鏈（含 080 的 writeback.mjs 註解、012 兩處、以及 076 封存後改名導致 M6 漏報的 gatekeeping.md:62／operations.md:112 等 3 處），列為 gate 待裁定的選項 B（建議）。重複成因與四個選項只記錄，不新增常設檢查。
