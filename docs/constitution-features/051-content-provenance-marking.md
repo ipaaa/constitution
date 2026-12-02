@@ -46,6 +46,11 @@ gates:
               application:
                 target-stage: review
                 state: consumed
+            - id: gate-attempt:051-verify-3
+              briefing:
+                id: briefing:051:verify:attempt-3:revision-1
+                digest: sha256:d4085d657768b6bd072294c6c640b67dd9524cb7580446a42bb4ad87860d3e27
+                room-ref: '@review/verify/briefing-3'
         - id: gate:051:review
           stage: review
           attempts:

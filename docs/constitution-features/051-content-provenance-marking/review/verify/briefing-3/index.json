@@ -1,0 +1,15 @@
+{
+  "type": "Briefing",
+  "version": "1",
+  "id": "briefing:051:verify:attempt-3:revision-1",
+  "question": "051 verify (cycle 3) PASSED on d20d17f, no new findings. 核可進入 review？",
+  "artifacts": [
+    {
+      "id": "artifact:051:verify:attempt-3:revision-1:item-1",
+      "uri": "git-root://main/d43903a29137c3f1143ca204d1303e3722e593de/docs/constitution-features/051-content-provenance-marking.md",
+      "rev": "sha256:75dbe102b92ecb2a9b1e33fbbd61aeae376eb8ea314a11476a2816a124a2ca25",
+      "mediaType": "text/markdown",
+      "summary": "After merging current main and the captain-approved fingerprint restamp, AC-1..AC-10 re-run independently: marking PASS, 20/20 provenance tests, 265/266 full suite (0 fail), tsc/build 0, src/data unchanged, G-7 PASS. Only substantive diffs vs approved 2091ff0: the approved fingerprint line and the P3-8 label 解除條件三. Placeholder scan clean. P4=69 and content-audit M6=4 are pre-existing on main."
+    }
+  ]
+}
