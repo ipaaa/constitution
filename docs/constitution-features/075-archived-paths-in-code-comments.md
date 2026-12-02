@@ -3,7 +3,7 @@ id: 075
 title: 程式註解與歷史檔中已封存票的舊路徑
 status: design
 source: 069 verify V-1；captain 2026-09-30 決定另開小票
-started:
+started: 2026-12-02T20:31:06Z
 completed:
 verdict:
 score:
