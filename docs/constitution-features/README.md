@@ -216,6 +216,8 @@ The FO/ensign operating contract governs generic stage semantics and proof disci
 
 - **Repo-mutation worktree layer.** `implement`, `verify`, and `review` run in a worktree against the codebase. `verify` and `review` are `fresh` so independent agents check the work. PR state lives on the `pr` field, managed by the `pr-merge` mod — there is no `pr_open` or `awaiting_merge` stage.
 
+- **Fix inbound links when archiving.** `merge guard` moves the entity file into `_archive/` but does not update links that point to it. After each archive, the FO runs `command grep -rn '<slug>.md' --exclude-dir=_archive --exclude-dir=.worktrees .` from the repo root, plus the same search for any earlier filename the entity had. In `evergreen` and `plan` documents and in code comments, the FO changes each hit to the `_archive/` path in a follow-up commit right after the archive commit. In `record` documents, the FO appends a 補述 instead of rewriting. A hit that changes code or content beyond a path string goes to a worker. (Captain 2026-12-02; cause recorded in feature `075` design §三.)
+
 ## Workflow State
 
 View the workflow overview:
@@ -354,3 +356,4 @@ The gate reads reviewer findings from here. Cycle 3 escalates to the captain.}
 
 - **2026-09-07（FO）** —— 三處移除已失效的 `npm run build` 禁令。PR #32 已於 2026-09-02 把內容同步移出 build，`AGENTS.md:19` 記載解禁。原敘述的理由（「build 會執行同步」）在該日之後不成立，且 `implement` stage 定義會由 `dispatch show-stage-def` 原封不動發給每一個 worker —— feature 040 的 implement 報告即以此為由 SKIP 了 `npm run build`，而同票的 verify 與 review 都實際執行了它。禁令因此改為只涵蓋 `npm run sync-content`。本檔為 FO 操作的流程文件，依寫入契約由 FO 直接修訂。
 - **2026-09-29（FO）** —— `review` stage 的 Outputs 新增「repo 外步驟之後重判文件影響」一條。出處：feature `054` design 第 1.2 節的實驗 E2（`050` 部署後三處文件轉為錯誤而無人重判；加此條款重演後全部找到）。條款文字由 captain 於 2026-09-29 核准。
+- **2026-12-02（FO）** —— Workflow-specific rules 新增「Fix inbound links when archiving」。出處：feature `075` design 第三節（`080` 封存後留下 3 筆 M6，與 `067`／`069` 同一成因）。captain 於 2026-12-02 在對話中同意（「同意」）。本條只規範 FO 封存步驟，不新增常設檢查。
